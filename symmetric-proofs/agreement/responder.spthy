@@ -1,0 +1,377 @@
+lemma responder_send_unique_for_e_ba
+  [reuse, use_induction, heuristic=I]:
+  "All E_AB1 E_AB2 E_BA A1 A2 B1 B2 association_id1 association_id2
+       n1 n2 S_Y1 S_Y2 context1 context2 M_B1 M_B2 #i #j.
+       ResponderSentM_B(E_AB1, E_BA, A1, B1, 'KDH',
+             association_id1, n1, S_Y1, context1, M_B1) @ #i
+     & ResponderSentM_B(E_AB2, E_BA, A2, B2, 'KDH',
+             association_id2, n2, S_Y2, context2, M_B2) @ #j
+     ==> #i = #j"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( ResponderSentM_B( E_AB1, E_BA, A1, B1, 'KDH',
+                           association_id1, n1, S_Y1, context1, M_B1
+         ) @ #i )
+    case EndpointCatchupMatch
+    solve( ResponderSentM_B( E_AB2, ~E_BA, A2, B2, 'KDH',
+                             association_id2, n2, S_Y2, context2, M_B2
+           ) @ #j )
+      case EndpointCatchupMatch
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_RespondCached
+    solve( ResponderSentM_B( E_AB2, ~E_BA, A2, B2, 'KDH',
+                             association_id2, n2, S_Y2, context2, M_B2
+           ) @ #j )
+      case EstablishEndToEndKey_RespondCached
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( ResponderSentM_B( E_AB2, ~E_BA, A2, B2, 'KDH',
+                             association_id2, n2, S_Y2, context2, M_B2
+           ) @ #j )
+      case EstablishEndToEndKey_RespondCurrent
+      by contradiction
+    qed
+  qed
+qed
+
+lemma m_a_has_matching_prekey
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB context #i.
+       InitiatorSentM_A(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y, context,
+             mac(confirmation_key(<S_Y, S_AB>),
+                 <'ConfirmA', E_AB, E_BA>)) @ #i
+     ==> Ex PreKeyData_Y #g.
+           context =
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>
+         & InitiatorAccepted(E_AB, E_BA, A, B, 'KDH',
+               association_id, n, S_Y,
+               <A, B, 'KDH', n, PreKeyData_Y,
+                    E_AB, E_BA, S_AB>,
+               end_to_end_key(<S_Y, S_AB>)) @ #i
+         & GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+               S_Y, PreKeyData_Y) @ #g
+         & #g < #i"
+simplify
+by contradiction
+
+lemma m_a_share_matches_issuance
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A A0 B B0 association_id association_id0 n n0
+       key_core S_AB PreKeyData_Y context0 #g #i.
+       GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             PreKeyData_Y) @ #g
+     & InitiatorSentM_A(E_AB, E_BA, A0, B0, 'KDH',
+             association_id0, n0,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             context0,
+             mac(confirmation_key(
+                   <end_to_end_key_share(
+                       ratchet_key(B, association_id, n, key_core)),
+                    S_AB>),
+                 <'ConfirmA', E_AB, E_BA>)) @ #i
+     ==> InitiatorSentM_A(E_AB, E_BA, A, B, 'KDH',
+             association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             mac(confirmation_key(
+                   <end_to_end_key_share(
+                       ratchet_key(B, association_id, n, key_core)),
+                    S_AB>),
+                 <'ConfirmA', E_AB, E_BA>)) @ #i
+       & InitiatorAccepted(E_AB, E_BA, A, B, 'KDH',
+             association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             end_to_end_key(
+               <end_to_end_key_share(
+                    ratchet_key(B, association_id, n, key_core)),
+                S_AB>)) @ #i"
+simplify
+by contradiction
+
+lemma responder_prekey_matches_or_corrupt
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n key_core
+       S_AB PreKeyData_Y #b.
+       ResponderAccepted(E_AB, E_BA, A, B, 'KDH',
+             association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             end_to_end_key(
+               <end_to_end_key_share(
+                    ratchet_key(B, association_id, n, key_core)),
+                S_AB>)) @ #b
+     ==> (Ex #g.
+           GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+                 end_to_end_key_share(
+                     ratchet_key(B, association_id, n, key_core)),
+                 PreKeyData_Y) @ #g
+         & #g < #b)
+       | (Ex #c. CorruptEndpoint(B) @ #c & #c < #b)
+       | (Ex #c. CorruptKDH('KDH') @ #c & #c < #b)"
+simplify
+solve( (∃ #g.
+         (GetPreKeyDataCompleted( A, B, 'KDH', association_id, n,
+                                  end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                  <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>
+          ) @ #g)
+        ∧
+         #g < #s.1)  ∥
+       (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ #c < #s.1)  ∥
+       (∃ #c. (CorruptKDH( 'KDH' ) @ #c) ∧ #c < #s.1) )
+  case case_1
+  by contradiction
+next
+  case case_2
+  by contradiction
+next
+  case case_3
+  by contradiction
+qed
+
+lemma m_a_matches_issuance_or_corrupt
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n key_core
+       S_AB PreKeyData_Y #g #b.
+       GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             PreKeyData_Y) @ #g
+     & #g < #b
+     & ResponderAccepted(E_AB, E_BA, A, B, 'KDH',
+             association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             end_to_end_key(
+               <end_to_end_key_share(
+                    ratchet_key(B, association_id, n, key_core)),
+                S_AB>)) @ #b
+     ==> (Ex #a.
+           InitiatorAccepted(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n,
+                 end_to_end_key_share(
+                     ratchet_key(B, association_id, n, key_core)),
+                 <A, B, 'KDH', n, PreKeyData_Y,
+                      E_AB, E_BA, S_AB>,
+                 end_to_end_key(
+                   <end_to_end_key_share(
+                        ratchet_key(B, association_id, n, key_core)),
+                    S_AB>)) @ #a
+         & InitiatorSentM_A(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n,
+                 end_to_end_key_share(
+                     ratchet_key(B, association_id, n, key_core)),
+                 <A, B, 'KDH', n, PreKeyData_Y,
+                      E_AB, E_BA, S_AB>,
+                 mac(confirmation_key(
+                       <end_to_end_key_share(
+                           ratchet_key(B, association_id, n, key_core)),
+                        S_AB>),
+                     <'ConfirmA', E_AB, E_BA>)) @ #a
+         & #a < #b)
+       | (Ex #c. CorruptEndpoint(A) @ #c & #c < #b)
+       | (Ex #c. CorruptEndpoint(B) @ #c & #c < #b)
+       | (Ex #c. CorruptKDH('KDH') @ #c & #c < #b)"
+simplify
+solve( (∃ A0 B0 association_id0 n0 context0 #a.
+         (InitiatorSentM_A( E_AB, E_BA, A0, B0, 'KDH', association_id0, n0,
+                            end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                            context0,
+                            mac(confirmation_key(<
+                                                  end_to_end_key_share(ratchet_key(B,
+                                                                                   association_id,
+                                                                                   n, key_core)),
+                                                  S_AB>),
+                                <'ConfirmA', E_AB, E_BA>)
+          ) @ #a)
+        ∧
+         #a < #b)  ∥
+       (∃ #k.
+         (!KU( end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                key_core))
+          ) @ #k)
+        ∧
+         #k < #b) )
+  case case_1
+  by contradiction
+next
+  case case_2
+  solve( (∃ #c. (CorruptEndpoint( A ) @ #c) ∧ #c < #k)  ∥
+         (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ #c < #k)  ∥
+         (∃ #c. (CorruptKDH( 'KDH' ) @ #c) ∧ #c < #k) )
+    case case_1
+    by contradiction
+  next
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  qed
+qed
+
+lemma responder_noninjective_agreement
+  [heuristic=I,
+   hide_lemma=m_b_from_responder_or_known_share,
+   hide_lemma=m_a_from_initiator_or_known_share]:
+  "All E_AB E_BA A B association_id n key_core
+       S_AB PreKeyData_Y #b.
+       ResponderAccepted(E_AB, E_BA, A, B, 'KDH',
+             association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             end_to_end_key(
+               <end_to_end_key_share(
+                    ratchet_key(B, association_id, n, key_core)),
+                S_AB>)) @ #b
+     ==> (Ex #s #a.
+           ResponderSentM_B(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n,
+                 end_to_end_key_share(
+                     ratchet_key(B, association_id, n, key_core)),
+                 <A, B, 'KDH', n, PreKeyData_Y,
+                      E_AB, E_BA, S_AB>,
+                 mac(confirmation_key(
+                       <end_to_end_key_share(
+                           ratchet_key(B, association_id, n, key_core)),
+                        S_AB>),
+                     <'ConfirmB', E_AB, E_BA>)) @ #s
+         & InitiatorAccepted(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n,
+                 end_to_end_key_share(
+                     ratchet_key(B, association_id, n, key_core)),
+                 <A, B, 'KDH', n, PreKeyData_Y,
+                      E_AB, E_BA, S_AB>,
+                 end_to_end_key(
+                   <end_to_end_key_share(
+                        ratchet_key(B, association_id, n, key_core)),
+                    S_AB>)) @ #a
+         & InitiatorSentM_A(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n,
+                 end_to_end_key_share(
+                     ratchet_key(B, association_id, n, key_core)),
+                 <A, B, 'KDH', n, PreKeyData_Y,
+                      E_AB, E_BA, S_AB>,
+                 mac(confirmation_key(
+                       <end_to_end_key_share(
+                           ratchet_key(B, association_id, n, key_core)),
+                        S_AB>),
+                     <'ConfirmA', E_AB, E_BA>)) @ #a
+         & #s < #a
+         & #a < #b)
+       | (Ex #c. CorruptEndpoint(A) @ #c & #c < #b)
+       | (Ex #c. CorruptEndpoint(B) @ #c & #c < #b)
+       | (Ex #c. CorruptKDH('KDH') @ #c & #c < #b)"
+simplify
+solve( (∃ #g.
+         (GetPreKeyDataCompleted( A, B, 'KDH', association_id, n,
+                                  end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                  <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>
+          ) @ #g)
+        ∧
+         #g < #b)  ∥
+       (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ #c < #b)  ∥
+       (∃ #c. (CorruptKDH( 'KDH' ) @ #c) ∧ #c < #b) )
+  case case_1
+  solve( (∃ #a.
+           (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                               end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                               <A, B, 'KDH', n,
+                                <A, 'KDH', n,
+                                 mac(association_mac_key(B, association_id, static_mac_core),
+                                     <A, 'KDH', n>)
+                                >,
+                                E_AB, E_BA, S_AB>,
+                               end_to_end_key(<
+                                               end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                n, key_core)),
+                                               S_AB>)
+            ) @ #a) ∧
+           (InitiatorSentM_A( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                              end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                              <A, B, 'KDH', n,
+                               <A, 'KDH', n,
+                                mac(association_mac_key(B, association_id, static_mac_core),
+                                    <A, 'KDH', n>)
+                               >,
+                               E_AB, E_BA, S_AB>,
+                              mac(confirmation_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>),
+                                  <'ConfirmA', E_AB, E_BA>)
+            ) @ #a)
+          ∧
+           #a < #b)  ∥
+         (∃ #c. (CorruptEndpoint( A ) @ #c) ∧ #c < #b)  ∥
+         (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ #c < #b)  ∥
+         (∃ #c. (CorruptKDH( 'KDH' ) @ #c) ∧ #c < #b) )
+    case case_1
+    solve( (∃ #s.
+             (ResponderSentM_B( ~E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                <A, B, 'KDH', n,
+                                 <A, 'KDH', n,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+                                 >,
+                                 ~E_AB, E_BA, $S_AB>,
+                                mac(confirmation_key(<
+                                                      end_to_end_key_share(ratchet_key(B,
+                                                                                       association_id,
+                                                                                       n,
+                                                                                       key_core)),
+                                                      $S_AB>),
+                                    <'ConfirmB', ~E_AB, E_BA>)
+              ) @ #s)
+            ∧
+             #s < #a)  ∥
+           (∃ #c. (CorruptEndpoint( A ) @ #c) ∧ #c < #a)  ∥
+           (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ #c < #a)  ∥
+           (∃ #c. (CorruptKDH( 'KDH' ) @ #c) ∧ #c < #a) )
+      case case_1
+      by contradiction
+    next
+      case case_2
+      by contradiction
+    next
+      case case_3
+      by contradiction
+    next
+      case case_4
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  next
+    case case_4
+    by contradiction
+  qed
+next
+  case case_2
+  by contradiction
+next
+  case case_3
+  by contradiction
+qed

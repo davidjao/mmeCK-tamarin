@@ -1,0 +1,192 @@
+/*
+  Key derivation and adversary computations.
+
+  The paper treats the KDF operations as public. The three constructors marked
+  private below are not secret algorithms. The marker blocks arbitrary,
+  applications, and the rules below restore every relevant application.
+  Thus [private] is for proof bookkeeping, not an extra assumption. 
+*/
+functions:
+    next_key_secret_counter/1,
+    roll_secret/1,
+    key_secret_root/1,
+    ratchet_key/4,
+    association_mac_key/3 [private],
+    end_to_end_key_share/1 [private],
+    confirmation_key/1,
+    end_to_end_key/1 [private],
+    mac/2
+
+/*
+  Computing S_Y after a key-secret reveal
+*/
+rule AdversaryDeriveEndToEndKeyShareFromKDHRead:
+  [
+    !KDHAssociationRatchetRead(B, 'KDH', association_id),
+    !KDHRawKeyExposed(B, 'KDH', association_id, n, key_secret)
+  ]
+  --[ AdversaryDerivedEndToEndKeyShareFromKDHRead(
+          B, association_id, n, key_secret) ]->
+  [ Out(end_to_end_key_share(key_secret)) ]
+
+rule AdversaryDeriveEndToEndKeyShareFromEndpointRead:
+  [
+    !EndpointAssociationRatchetRead(B, 'KDH', association_id),
+    !EndpointRawKeyExposed(B, 'KDH', association_id, n, key_secret)
+  ]
+  --[ AdversaryDerivedEndToEndKeyShareFromEndpointRead(
+          B, association_id, n, key_secret) ]->
+  [ Out(end_to_end_key_share(key_secret)) ]
+
+rule AdversaryAdvanceKDHRawKeyExposure:
+  let
+    next_key_secret = ratchet_key(B, association_id,
+          next_key_secret_counter(n), roll_secret(key_secret))
+  in
+  [ KDHRawKeyExposureFrontier(B, 'KDH', association_id, n, key_secret) ]
+  --[ AdversaryAdvancedKDHRawKeyExposure(
+          B, association_id, n, next_key_secret_counter(n)) ]->
+  [
+    KDHRawKeyExposureFrontier(B, 'KDH', association_id,
+          next_key_secret_counter(n), next_key_secret),
+    !KDHRawKeyExposed(B, 'KDH', association_id,
+          next_key_secret_counter(n), next_key_secret),
+    Out(next_key_secret)
+  ]
+
+rule AdversaryAdvanceEndpointRawKeyExposure:
+  let
+    next_key_secret = ratchet_key(B, association_id,
+          next_key_secret_counter(n), roll_secret(key_secret))
+  in
+  [ EndpointRawKeyExposureFrontier(B, 'KDH', association_id, n, key_secret) ]
+  --[ AdversaryAdvancedEndpointRawKeyExposure(
+          B, association_id, n, next_key_secret_counter(n)) ]->
+  [
+    EndpointRawKeyExposureFrontier(B, 'KDH', association_id,
+          next_key_secret_counter(n), next_key_secret),
+    !EndpointRawKeyExposed(B, 'KDH', association_id,
+          next_key_secret_counter(n), next_key_secret),
+    Out(next_key_secret)
+  ]
+
+heuristic: s
+
+/*
+  Computing a session key after learning S_Y.
+*/
+rule AdversaryDeriveEndToEndKeyFromKDHRawExposure:
+  let
+    S_Y = end_to_end_key_share(key_secret)
+    key = end_to_end_key(<S_Y, S_AB>)
+  in
+  [
+    !KDHAssociationRatchetRead(B, 'KDH', association_id),
+    !KDHRawKeyExposed(B, 'KDH', association_id, n, key_secret),
+    In(S_AB)
+  ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(key),
+    AdversaryDerivedEndToEndKeyFromRawExposure(
+          'KDH', B, association_id, n, key_secret, S_AB),
+    AdversaryDerivedEndToEndKeyFromKDHRawExposure(
+          B, association_id, n, key_secret, S_AB)
+  ]->
+  [ Out(key) ]
+
+rule AdversaryDeriveEndToEndKeyFromEndpointRawExposure:
+  let
+    S_Y = end_to_end_key_share(key_secret)
+    key = end_to_end_key(<S_Y, S_AB>)
+  in
+  [
+    !EndpointAssociationRatchetRead(B, 'KDH', association_id),
+    !EndpointRawKeyExposed(B, 'KDH', association_id, n, key_secret),
+    In(S_AB)
+  ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(key),
+    AdversaryDerivedEndToEndKeyFromRawExposure(
+          'Endpoint', B, association_id, n, key_secret, S_AB),
+    AdversaryDerivedEndToEndKeyFromEndpointRawExposure(
+          B, association_id, n, key_secret, S_AB)
+  ]->
+  [ Out(key) ]
+
+rule AdversaryDeriveEndToEndKeyFromKDHLineage:
+  [
+    !KDHShareLineage(A, B, 'KDH', association_id, n,
+          S_Y, 'compromised'),
+    In(S_AB)
+  ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)),
+    AdversaryDerivedEndToEndKeyFromKDHLineage(
+          A, B, association_id, n, S_Y, S_AB)
+  ]->
+  [ Out(end_to_end_key(<S_Y, S_AB>)) ]
+
+rule AdversaryDeriveEndToEndKeyFromEndpointLineage:
+  [
+    !EndpointShareLineage(A, B, 'KDH', association_id, n,
+          S_Y, 'compromised'),
+    In(S_AB)
+  ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)),
+    AdversaryDerivedEndToEndKeyFromEndpointLineage(
+          A, B, association_id, n, S_Y, S_AB)
+  ]->
+  [ Out(end_to_end_key(<S_Y, S_AB>)) ]
+
+rule AdversaryDeriveEndToEndKeyFromPendingDisclosure:
+  [ !PendingShareDisclosed(A, B, 'KDH', association_id, n, S_Y),
+    In(S_AB) ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)),
+    AdversaryDerivedEndToEndKeyFromPendingDisclosure(
+          A, B, association_id, n, S_Y, S_AB)
+  ]->
+  [ Out(end_to_end_key(<S_Y, S_AB>)) ]
+
+rule AdversaryDeriveEndToEndKeyFromInitiatorDisclosure:
+  [ !InitiatorShareDisclosed(E_AB, A, B, 'KDH', association_id, n,
+          S_Y),
+    In(S_AB) ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)),
+    AdversaryDerivedEndToEndKeyFromInitiatorDisclosure(
+          E_AB, A, B, association_id, n, S_Y, S_AB)
+  ]->
+  [ Out(end_to_end_key(<S_Y, S_AB>)) ]
+
+rule AdversaryDeriveEndToEndKeyFromResponderDisclosure:
+  [ !ResponderShareDisclosed(E_AB, E_BA, A, B, 'KDH',
+          association_id, n, S_Y),
+    In(S_AB) ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)),
+    AdversaryDerivedEndToEndKeyFromResponderDisclosure(
+          E_AB, E_BA, A, B, association_id, n, S_Y, S_AB)
+  ]->
+  [ Out(end_to_end_key(<S_Y, S_AB>)) ]
+
+rule AdversaryDeriveEndToEndKeyFromCachedDisclosure:
+  [
+    !EndpointCachedShareDisclosed(B, 'KDH', association_id, n, S_Y),
+    In(S_AB)
+  ]
+  --[
+    AdversaryDerivedEndToEndKey(<S_Y, S_AB>),
+    EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)),
+    AdversaryDerivedEndToEndKeyFromCachedDisclosure(
+          B, association_id, n, S_Y, S_AB)
+  ]->
+  [ Out(end_to_end_key(<S_Y, S_AB>)) ]

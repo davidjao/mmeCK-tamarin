@@ -1,0 +1,3670 @@
+lemma initiator_start_has_prekey [reuse, use_induction, heuristic=I]:
+  "All E_AB A B association_id n S_Y S_AB PreKeyData_Y #i.
+       EstablishEndToEndKeyStarted(E_AB, A, B, 'KDH', association_id, n,
+                 S_Y, S_AB, PreKeyData_Y) @ #i
+     ==> Ex #g.
+          GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+                    S_Y, PreKeyData_Y) @ #g
+        & #g < #i"
+simplify
+solve( PendingGetPreKeyData( A, B, 'KDH', association_id, n, key_core,
+                             ratchet_key(B, association_id, n, key_core),
+                             end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                             <A, 'KDH', n, M>, read_status
+       ) ▶₁ #i )
+  case GetPreKeyData
+  by contradiction
+next
+  case RevealPendingS_Y
+  by contradiction
+qed
+
+lemma initiator_accept_has_start [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #i.
+       InitiatorAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y,
+                 <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                 end_to_end_key(<S_Y, S_AB>)) @ #i
+     ==> Ex #s.
+          EstablishEndToEndKeyStarted(E_AB, A, B, 'KDH', association_id, n,
+                    S_Y, S_AB, PreKeyData_Y) @ #s
+        & #s < #i"
+simplify
+solve( InitiatorSessionState( E_AB, A, B, 'KDH', association_id, n,
+                              key_core, ratchet_key(B, association_id, n, key_core),
+                              end_to_end_key_share(ratchet_key(B, association_id, n, key_core)), S_AB,
+                              PreKeyData_Y, read_status
+       ) ▶₀ #i )
+  case EstablishEndToEndKey_Init_case_1
+  by contradiction
+next
+  case EstablishEndToEndKey_Init_case_2
+  by contradiction
+next
+  case RevealInitiatorS_Y_case_1
+  by contradiction
+next
+  case RevealInitiatorS_Y_case_2
+  by contradiction
+qed
+
+lemma initiator_accept_has_prekey [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #i.
+       InitiatorAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y,
+                 <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                 end_to_end_key(<S_Y, S_AB>)) @ #i
+     ==> Ex #g.
+          GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+                    S_Y, PreKeyData_Y) @ #g
+        & #g < #i"
+simplify
+by contradiction
+
+lemma responder_accept_has_send [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #i.
+       ResponderAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y,
+                 <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                 end_to_end_key(<S_Y, S_AB>)) @ #i
+     ==> Ex #s.
+           ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                    S_Y,
+                    <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                    mac(confirmation_key(<S_Y, S_AB>),
+                        <'ConfirmB', E_AB, E_BA>)) @ #s
+         & #s < #i"
+simplify
+solve( ResponderSessionState( A, B, 'KDH', association_id, n, S_Y, S_AB,
+                              PreKeyData_Y, E_AB, E_BA, read_status
+       ) ▶₀ #i )
+  case EndpointCatchupMatch_case_1
+  by contradiction
+next
+  case EndpointCatchupMatch_case_2
+  by contradiction
+next
+  case EndpointCatchupMatch_case_3
+  by contradiction
+next
+  case EndpointCatchupMatch_case_4
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached_case_1
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached_case_2
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+next
+  case RevealResponderS_Y_case_1
+  by contradiction
+next
+  case RevealResponderS_Y_case_2
+  by contradiction
+next
+  case RevealResponderS_Y_case_3
+  by contradiction
+next
+  case RevealResponderS_Y_case_4
+  by contradiction
+next
+  case RevealResponderS_Y_case_5
+  by contradiction
+next
+  case RevealResponderS_Y_case_6
+  by contradiction
+qed
+
+lemma cache_creation_records_endpoint_use
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y lineage #i.
+       EndpointCachedShareCreated(B, 'KDH', association_id, n,
+           S_Y, lineage) @ #i
+     ==> Ex key_secret.
+           EndpointKeySecretUsed(B, 'KDH', association_id, n,
+               key_secret, S_Y, lineage) @ #i
+         & EndpointKeySecretRolled(B, 'KDH', association_id, n,
+               next_key_secret_counter(n)) @ #i"
+simplify
+by contradiction
+
+lemma cache_use_follows_endpoint_share_use
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y lineage #u.
+       EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y, lineage) @ #u
+     ==> Ex key_secret #g.
+           EndpointKeySecretUsed(B, 'KDH', association_id, n,
+               key_secret, S_Y, lineage) @ #g
+         & #g < #u"
+simplify
+by contradiction
+
+lemma endpoint_next_use_has_prior_roll
+  [reuse, heuristic={cache_position_uniqueness}]:
+  "All B association_id n key_secret_next S_Y_next lineage_next #u.
+       EndpointKeySecretUsed(B, 'KDH', association_id,
+           next_key_secret_counter(n),
+           key_secret_next, S_Y_next, lineage_next) @ #u
+     ==> Ex key_secret S_Y lineage #p.
+           EndpointKeySecretUsed(B, 'KDH', association_id, n,
+               key_secret, S_Y, lineage) @ #p
+         & EndpointKeySecretRolled(B, 'KDH', association_id, n,
+               next_key_secret_counter(n)) @ #p
+         & #p < #u"
+simplify
+solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                              next_key_secret_counter(n), key_secret_next, S_Y_next, lineage_next
+       ) @ #u )
+  case EndpointCatchupCacheStep
+  solve( EndpointKeySecretRolled( B, 'KDH', association_id,
+                                  next_key_secret_counter(n),
+                                  next_key_secret_counter(next_key_secret_counter(n))
+         ) @ #u )
+    case EndpointCatchupCacheStep
+    solve( EndpointRatchetPosition( association_id, B, 'KDH',
+                                    next_key_secret_counter(n)
+           ) ▶₀ #u )
+      case EndpointCatchupCacheStep
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_1
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_2
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_3
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_4
+      by contradiction
+    next
+      case EstablishEndToEndKey_RespondCurrent
+      by contradiction
+    qed
+  qed
+next
+  case EndpointCatchupMatch
+  solve( EndpointRatchetPosition( association_id, B, 'KDH',
+                                  next_key_secret_counter(n)
+         ) ▶₀ #u )
+    case EndpointCatchupCacheStep
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_1
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_2
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_3
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_4
+    by contradiction
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    by contradiction
+  qed
+next
+  case EstablishEndToEndKey_RespondCurrent
+  solve( EndpointRatchetPosition( association_id, B, 'KDH',
+                                  next_key_secret_counter(n)
+         ) ▶₅ #u )
+    case EndpointCatchupCacheStep
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_1
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_2
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_3
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_4
+    by contradiction
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    by contradiction
+  qed
+qed
+
+lemma endpoint_consecutive_shares_match
+  [reuse, heuristic={cache_position_uniqueness}]:
+  "All B association_id n key_secret0 key_secret1 S_Y0 S_Y1
+       lineage0 lineage1 #p #u.
+       EndpointKeySecretUsed(B, 'KDH', association_id, n,
+           key_secret0, S_Y0, lineage0) @ #p
+     & EndpointKeySecretRolled(B, 'KDH', association_id, n,
+           next_key_secret_counter(n)) @ #p
+     & EndpointKeySecretUsed(B, 'KDH', association_id,
+           next_key_secret_counter(n), key_secret1, S_Y1, lineage1) @ #u
+     & #p < #u
+     ==> key_secret1 =
+           ratchet_key(B, association_id, next_key_secret_counter(n),
+               roll_secret(key_secret0))
+       & S_Y1 = end_to_end_key_share(key_secret1)"
+simplify
+solve( EndpointKeySecretRolled( B, 'KDH', association_id, n,
+                                next_key_secret_counter(n)
+       ) @ #p )
+  case EndpointCatchupCacheStep
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                next_key_secret_counter(n), key_secret1, S_Y1, lineage1
+         ) @ #u )
+    case EndpointCatchupCacheStep
+    solve( EndpointKeySecretRolled( B, 'KDH', association_id,
+                                    next_key_secret_counter(n),
+                                    next_key_secret_counter(next_key_secret_counter(n))
+           ) @ #u )
+      case EndpointCatchupCacheStep
+      solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                    next_key_secret_counter(n), key_secret.2,
+                                    end_to_end_key_share(ratchet_key(B, association_id,
+                                                                     next_key_secret_counter(n), key_core.1)),
+                                    lineage1
+             ) @ #u )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                          ratchet_key(B, association_id, next_key_secret_counter(n),
+                                                      key_core.1),
+                                          read_status.1, lineage1
+               ) ▶₁ #u )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret0,
+                                        S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupCacheStep
+            by contradiction
+          qed
+        next
+          case RevealEndpointCatchupState
+          solve( EndpointKeySecretRawState( ~A, 'KDH', association_id, key_core.1,
+                                            ratchet_key(~A, association_id, next_key_secret_counter(n),
+                                                        key_core.1),
+                                            'not_read', lineage_status.1
+                 ) ▶₁ #vr )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                          S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupCacheStep
+              by contradiction
+            qed
+          qed
+        next
+          case RevealEndpointKeySecretState
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                        S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupCacheStep
+            by contradiction
+          qed
+        qed
+      qed
+    qed
+  next
+    case EndpointCatchupMatch
+    solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                      ratchet_key(B, association_id, next_key_secret_counter(n), key_core.1),
+                                      read_status.1, lineage1
+           ) ▶₁ #u )
+      case EndpointCatchupCacheStep
+      solve( EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupCacheStep
+        by contradiction
+      qed
+    next
+      case RevealEndpointCatchupState
+      solve( EndpointKeySecretRawState( ~A, 'KDH', association_id, key_core.1,
+                                        ratchet_key(~A, association_id, next_key_secret_counter(n),
+                                                    key_core.1),
+                                        'not_read', lineage_status.1
+             ) ▶₁ #vr )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupCacheStep
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState
+      solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupCacheStep
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                      ratchet_key(B, association_id, next_key_secret_counter(n), key_core.1),
+                                      read_status.1, lineage1
+           ) ▶₆ #u )
+      case EndpointCatchupCacheStep
+      solve( EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupCacheStep
+        by contradiction
+      qed
+    next
+      case RevealEndpointCatchupState
+      solve( EndpointKeySecretRawState( ~A, 'KDH', association_id, key_core.1,
+                                        ratchet_key(~A, association_id, next_key_secret_counter(n),
+                                                    key_core.1),
+                                        'not_read', lineage_status.1
+             ) ▶₁ #vr )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupCacheStep
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState
+      solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupCacheStep
+        by contradiction
+      qed
+    qed
+  qed
+next
+  case EndpointCatchupMatch
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                next_key_secret_counter(n), key_secret1, S_Y1, lineage1
+         ) @ #u )
+    case EndpointCatchupCacheStep
+    solve( EndpointKeySecretRolled( B, 'KDH', association_id,
+                                    next_key_secret_counter(n),
+                                    next_key_secret_counter(next_key_secret_counter(n))
+           ) @ #u )
+      case EndpointCatchupCacheStep
+      solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                    next_key_secret_counter(n), key_secret.1,
+                                    end_to_end_key_share(ratchet_key(B, association_id,
+                                                                     next_key_secret_counter(n), key_core.1)),
+                                    lineage1
+             ) @ #u )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                          ratchet_key(B, association_id, next_key_secret_counter(n),
+                                                      key_core.1),
+                                          read_status.1, lineage1
+               ) ▶₁ #u )
+          case EndpointCatchupMatch_case_1
+          solve( EndpointKeySecretRolled( B, 'KDH', association_id, m,
+                                          next_key_secret_counter(m)
+                 ) @ #vr )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretRolled( B, 'KDH', association_id, m.1,
+                                            next_key_secret_counter(m.1)
+                   ) @ #vr.1 )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                            next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                     ) @ #p )
+                case EndpointCatchupMatch
+                by contradiction
+              qed
+            qed
+          qed
+        next
+          case EndpointCatchupMatch_case_2
+          solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                          next_key_secret_counter(m)
+                 ) @ #vr )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                          next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupMatch
+              by contradiction
+            qed
+          qed
+        next
+          case EndpointCatchupMatch_case_3
+          solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                          next_key_secret_counter(m)
+                 ) @ #vr.1 )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                          S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupMatch
+              by contradiction
+            qed
+          qed
+        next
+          case EndpointCatchupMatch_case_4
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                        S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        next
+          case RevealEndpointCatchupState
+          solve( EndpointKeySecretRawState( ~A, 'KDH', association_id, key_core.1,
+                                            ratchet_key(~A, association_id, next_key_secret_counter(n),
+                                                        key_core.1),
+                                            'not_read', lineage_status.1
+                 ) ▶₁ #vr )
+            case EndpointCatchupMatch_case_1
+            solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                            next_key_secret_counter(m)
+                   ) @ #vr.3 )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m.1,
+                                              next_key_secret_counter(m.1)
+                     ) @ #vr.4 )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                              next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                       ) @ #p )
+                  case EndpointCatchupMatch
+                  by contradiction
+                qed
+              qed
+            qed
+          next
+            case EndpointCatchupMatch_case_2
+            solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                            next_key_secret_counter(m)
+                   ) @ #vr.3 )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                            next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                     ) @ #p )
+                case EndpointCatchupMatch
+                by contradiction
+              qed
+            qed
+          next
+            case EndpointCatchupMatch_case_3
+            solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                            next_key_secret_counter(m)
+                   ) @ #vr.4 )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                            S_Y0, lineage0
+                     ) @ #p )
+                case EndpointCatchupMatch
+                by contradiction
+              qed
+            qed
+          next
+            case EndpointCatchupMatch_case_4
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                          S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupMatch
+              by contradiction
+            qed
+          qed
+        next
+          case RevealEndpointKeySecretState_case_1
+          solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                          next_key_secret_counter(m)
+                 ) @ #vr.3 )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m.1,
+                                            next_key_secret_counter(m.1)
+                   ) @ #vr.4 )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                            next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                     ) @ #p )
+                case EndpointCatchupMatch
+                by contradiction
+              qed
+            qed
+          qed
+        next
+          case RevealEndpointKeySecretState_case_2
+          solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                          next_key_secret_counter(m)
+                 ) @ #vr.3 )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                          next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupMatch
+              by contradiction
+            qed
+          qed
+        next
+          case RevealEndpointKeySecretState_case_3
+          solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                          next_key_secret_counter(m)
+                 ) @ #vr.4 )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                          S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupMatch
+              by contradiction
+            qed
+          qed
+        next
+          case RevealEndpointKeySecretState_case_4
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                        S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      qed
+    qed
+  next
+    case EndpointCatchupMatch
+    solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                      ratchet_key(B, association_id, next_key_secret_counter(n), key_core.1),
+                                      read_status.1, lineage1
+           ) ▶₁ #u )
+      case EndpointCatchupMatch_case_1
+      solve( EndpointKeySecretRolled( B, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRolled( B, 'KDH', association_id, m.1,
+                                        next_key_secret_counter(m.1)
+               ) @ #vr.1 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                        next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_2
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                      next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_3
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.1 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_4
+      solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupMatch
+        by contradiction
+      qed
+    next
+      case RevealEndpointCatchupState
+      solve( EndpointKeySecretRawState( ~A, 'KDH', association_id, key_core.1,
+                                        ratchet_key(~A, association_id, next_key_secret_counter(n),
+                                                    key_core.1),
+                                        'not_read', lineage_status.1
+             ) ▶₁ #vr )
+        case EndpointCatchupMatch_case_1
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                        next_key_secret_counter(m)
+               ) @ #vr.3 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m.1,
+                                          next_key_secret_counter(m.1)
+                 ) @ #vr.4 )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                          next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupMatch
+              by contradiction
+            qed
+          qed
+        qed
+      next
+        case EndpointCatchupMatch_case_2
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                        next_key_secret_counter(m)
+               ) @ #vr.3 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                        next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      next
+        case EndpointCatchupMatch_case_3
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                        next_key_secret_counter(m)
+               ) @ #vr.4 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                        S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      next
+        case EndpointCatchupMatch_case_4
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_1
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.3 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m.1,
+                                        next_key_secret_counter(m.1)
+               ) @ #vr.4 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                        next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_2
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.3 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                      next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_3
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.4 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_4
+      solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupMatch
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                      ratchet_key(B, association_id, next_key_secret_counter(n), key_core.1),
+                                      read_status.1, lineage1
+           ) ▶₆ #u )
+      case EndpointCatchupMatch_case_1
+      solve( EndpointKeySecretRolled( B, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRolled( B, 'KDH', association_id, m.1,
+                                        next_key_secret_counter(m.1)
+               ) @ #vr.1 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                        next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_2
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                      next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_3
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.1 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_4
+      solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupMatch
+        by contradiction
+      qed
+    next
+      case RevealEndpointCatchupState
+      solve( EndpointKeySecretRawState( ~A, 'KDH', association_id, key_core.1,
+                                        ratchet_key(~A, association_id, next_key_secret_counter(n),
+                                                    key_core.1),
+                                        'not_read', lineage_status.1
+             ) ▶₁ #vr )
+        case EndpointCatchupMatch_case_1
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                        next_key_secret_counter(m)
+               ) @ #vr.3 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m.1,
+                                          next_key_secret_counter(m.1)
+                 ) @ #vr.4 )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                          next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                   ) @ #p )
+              case EndpointCatchupMatch
+              by contradiction
+            qed
+          qed
+        qed
+      next
+        case EndpointCatchupMatch_case_2
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                        next_key_secret_counter(m)
+               ) @ #vr.3 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                        next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      next
+        case EndpointCatchupMatch_case_3
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                        next_key_secret_counter(m)
+               ) @ #vr.4 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                        S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      next
+        case EndpointCatchupMatch_case_4
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_1
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.3 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m.1,
+                                        next_key_secret_counter(m.1)
+               ) @ #vr.4 )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                        next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+                 ) @ #p )
+            case EndpointCatchupMatch
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_2
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.3 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id,
+                                      next_key_secret_counter(m), key_secret0, S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_3
+      solve( EndpointKeySecretRolled( ~A, 'KDH', association_id, m,
+                                      next_key_secret_counter(m)
+             ) @ #vr.4 )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                      S_Y0, lineage0
+               ) @ #p )
+          case EndpointCatchupMatch
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState_case_4
+      solve( EndpointKeySecretUsed( ~A, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EndpointCatchupMatch
+        by contradiction
+      qed
+    qed
+  qed
+next
+  case EstablishEndToEndKey_RespondCurrent
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                next_key_secret_counter(n), key_secret1, S_Y1, lineage1
+         ) @ #u )
+    case EndpointCatchupCacheStep
+    solve( EndpointKeySecretRolled( B, 'KDH', association_id,
+                                    next_key_secret_counter(n),
+                                    next_key_secret_counter(next_key_secret_counter(n))
+           ) @ #u )
+      case EndpointCatchupCacheStep
+      solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                    next_key_secret_counter(n), key_secret.1,
+                                    end_to_end_key_share(ratchet_key(B, association_id,
+                                                                     next_key_secret_counter(n), key_core.1)),
+                                    lineage1
+             ) @ #u )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                          ratchet_key(B, association_id, next_key_secret_counter(n),
+                                                      key_core.1),
+                                          read_status.1, lineage1
+               ) ▶₁ #u )
+          case EstablishEndToEndKey_RespondCurrent
+          solve( EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret0,
+                                        S_Y0, lineage0
+                 ) @ #p )
+            case EstablishEndToEndKey_RespondCurrent
+            by contradiction
+          qed
+        next
+          case RevealEndpointCatchupState
+          solve( EndpointKeySecretRawState( ~A.1, 'KDH', association_id,
+                                            key_core.1,
+                                            ratchet_key(~A.1, association_id, next_key_secret_counter(n),
+                                                        key_core.1),
+                                            'not_read', lineage_status.1
+                 ) ▶₁ #vr )
+            case EstablishEndToEndKey_RespondCurrent
+            solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id, n,
+                                          key_secret0, S_Y0, lineage0
+                   ) @ #p )
+              case EstablishEndToEndKey_RespondCurrent
+              by contradiction
+            qed
+          qed
+        next
+          case RevealEndpointKeySecretState
+          solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id, n,
+                                        key_secret0, S_Y0, lineage0
+                 ) @ #p )
+            case EstablishEndToEndKey_RespondCurrent
+            by contradiction
+          qed
+        qed
+      qed
+    qed
+  next
+    case EndpointCatchupMatch
+    solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                      ratchet_key(B, association_id, next_key_secret_counter(n), key_core.1),
+                                      read_status.1, lineage1
+           ) ▶₁ #u )
+      case EstablishEndToEndKey_RespondCurrent
+      solve( EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EstablishEndToEndKey_RespondCurrent
+        by contradiction
+      qed
+    next
+      case RevealEndpointCatchupState
+      solve( EndpointKeySecretRawState( ~A.1, 'KDH', association_id,
+                                        key_core.1,
+                                        ratchet_key(~A.1, association_id, next_key_secret_counter(n),
+                                                    key_core.1),
+                                        'not_read', lineage_status.1
+             ) ▶₁ #vr )
+        case EstablishEndToEndKey_RespondCurrent
+        solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id, n,
+                                      key_secret0, S_Y0, lineage0
+               ) @ #p )
+          case EstablishEndToEndKey_RespondCurrent
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState
+      solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id, n,
+                                    key_secret0, S_Y0, lineage0
+             ) @ #p )
+        case EstablishEndToEndKey_RespondCurrent
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( EndpointKeySecretRawState( B, 'KDH', association_id, key_core.1,
+                                      ratchet_key(B, association_id, next_key_secret_counter(n), key_core.1),
+                                      read_status.1, lineage1
+           ) ▶₆ #u )
+      case EstablishEndToEndKey_RespondCurrent
+      solve( EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret0,
+                                    S_Y0, lineage0
+             ) @ #p )
+        case EstablishEndToEndKey_RespondCurrent
+        by contradiction
+      qed
+    next
+      case RevealEndpointCatchupState
+      solve( EndpointKeySecretRawState( ~A.1, 'KDH', association_id,
+                                        key_core.1,
+                                        ratchet_key(~A.1, association_id, next_key_secret_counter(n),
+                                                    key_core.1),
+                                        'not_read', lineage_status.1
+             ) ▶₁ #vr )
+        case EstablishEndToEndKey_RespondCurrent
+        solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id, n,
+                                      key_secret0, S_Y0, lineage0
+               ) @ #p )
+          case EstablishEndToEndKey_RespondCurrent
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointKeySecretState
+      solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id, n,
+                                    key_secret0, S_Y0, lineage0
+             ) @ #p )
+        case EstablishEndToEndKey_RespondCurrent
+        by contradiction
+      qed
+    qed
+  qed
+qed
+
+lemma kdh_endpoint_same_counter_same_share
+  [reuse,use_induction,heuristic=I]:
+  "All B association_id n key_secret_kdh key_secret_endpoint
+       S_Y_kdh S_Y_endpoint lineage_kdh lineage_endpoint #g #s.
+       KDHKeySecretUsed('KDH', B, association_id, n,
+                 key_secret_kdh, S_Y_kdh, lineage_kdh) @ #g
+     & EndpointKeySecretUsed(B, 'KDH', association_id, n,
+                 key_secret_endpoint, S_Y_endpoint, lineage_endpoint) @ #s
+     ==> key_secret_kdh = key_secret_endpoint
+       & S_Y_kdh = S_Y_endpoint"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id, n,
+                                key_secret_endpoint, S_Y_endpoint, lineage_endpoint
+         ) @ #s )
+    case EndpointCatchupCacheStep
+    solve( (¬(ratchet_key(B, association_id, n, key_core) =
+              ratchet_key(B, association_id, n, key_core.1)))  ∥
+           (¬(end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+              end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+      case case_1
+      solve( (last(#s))  ∥ (last(#g))  ∥
+             ((ratchet_key(B, association_id, n, key_core) =
+               ratchet_key(B, association_id, n, key_core.1)) ∧
+              (end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+               end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+        case case_1
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, n, key_secret,
+                                          end_to_end_key_share(ratchet_key(B, association_id.1, n,
+                                                                           key_core.1)),
+                                          lineage_endpoint
+                   ) @ #s )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, n,
+                                              next_key_secret_counter(n)
+                     ) @ #s )
+                case EndpointCatchupCacheStep
+                solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                          ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(B, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, n, key_secret,
+                                          end_to_end_key_share(ratchet_key(B, association_id.1, n,
+                                                                           key_core.1)),
+                                          lineage_endpoint
+                   ) @ #s )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, n,
+                                              next_key_secret_counter(n)
+                     ) @ #s )
+                case EndpointCatchupCacheStep
+                solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                          ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(B, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_3
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( (last(#s))  ∥ (last(#g))  ∥
+             ((ratchet_key(B, association_id, n, key_core) =
+               ratchet_key(B, association_id, n, key_core.1)) ∧
+              (end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+               end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+        case case_1
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, n, key_secret,
+                                          end_to_end_key_share(ratchet_key(B, association_id.1, n,
+                                                                           key_core.1)),
+                                          lineage_endpoint
+                   ) @ #s )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, n,
+                                              next_key_secret_counter(n)
+                     ) @ #s )
+                case EndpointCatchupCacheStep
+                solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                          ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(B, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, n, key_secret,
+                                          end_to_end_key_share(ratchet_key(B, association_id.1, n,
+                                                                           key_core.1)),
+                                          lineage_endpoint
+                   ) @ #s )
+              case EndpointCatchupCacheStep
+              solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, n,
+                                              next_key_secret_counter(n)
+                     ) @ #s )
+                case EndpointCatchupCacheStep
+                solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                          ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(B, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.7 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                            'c0', static_mac_core, static_mac_key.1,
+                                                            <'catchup', E_AB, E_BA, A.2, n, S_AB,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #s )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA, E_AB, ~A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      next
+                        case RevealEndpointCatchupState
+                        solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, n
+                               ) ▶₃ #s )
+                          case EndpointCatchupCacheStep
+                          by contradiction
+                        next
+                          case EstablishEndToEndKey_RespondCatchup
+                          by contradiction
+                        next
+                          case RevealEndpointCatchupState
+                          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                            key_core,
+                                                            ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                        key_core),
+                                                            'not_read', lineage_status
+                                 ) ▶₁ #vr.5 )
+                            case SetupAssociation
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_3
+        by contradiction
+      qed
+    qed
+  next
+    case EndpointCatchupMatch
+    solve( (¬(ratchet_key(B, association_id, n, key_core) =
+              ratchet_key(B, association_id, n, key_core.1)))  ∥
+           (¬(end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+              end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+      case case_1
+      solve( (last(#s))  ∥ (last(#g))  ∥
+             ((ratchet_key(B, association_id, n, key_core) =
+               ratchet_key(B, association_id, n, key_core.1)) ∧
+              (end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+               end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+        case case_1
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretControlState( B, 'KDH', association_id.1, n,
+                                                  static_mac_core.1, static_mac_key,
+                                                  <'catchup', E_AB, E_BA, A.1, n, S_AB, PreKeyData_Y,
+                                                   'stepped'>
+                   ) ▶₂ #s )
+              case EndpointCatchupCacheStep
+              solve( CatchupChainToken( E_BA, E_AB, A.1, B, association_id.1,
+                                        next_key_secret_counter(m)
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                              ratchet_key(B, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(B, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                                  ratchet_key(B, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m.1,
+                                                    key_secret,
+                                                    end_to_end_key_share(ratchet_key(B, association_id.1, m.1,
+                                                                                     key_core.2)),
+                                                    lineage_status
+                             ) @ #vr.4 )
+                        case EndpointCatchupCacheStep
+                        solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m.1,
+                                                        next_key_secret_counter(m.1)
+                               ) @ #vr.4 )
+                          case EndpointCatchupCacheStep
+                          solve( KDHKeySecretState( 'KDH', B, association_id.1,
+                                                    next_key_secret_counter(m), key_core,
+                                                    ratchet_key(B, association_id.1,
+                                                                next_key_secret_counter(m), key_core),
+                                                    static_mac_core,
+                                                    association_mac_key(B, association_id.1, static_mac_core),
+                                                    read_status, lineage_kdh
+                                 ) ▶₂ #g )
+                            case GetPreKeyData
+                            by contradiction
+                          next
+                            case RevealKDHKeySecretState
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              ratchet_key(~A.1, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                                  ratchet_key(~A.1, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1,
+                                                next_key_secret_counter(m), key_core,
+                                                ratchet_key(~A.1, association_id.1,
+                                                            next_key_secret_counter(m), key_core),
+                                                static_mac_core,
+                                                association_mac_key(~A.1, association_id.1, static_mac_core),
+                                                read_status, lineage_kdh
+                             ) ▶₂ #g )
+                        case GetPreKeyData
+                        by contradiction
+                      next
+                        case RevealKDHKeySecretState
+                        by contradiction
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case RevealEndpointCatchupState
+              solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, association_id.1, n
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              key_secret,
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.3)),
+                                              lineage_status.1
+                       ) @ #vr.6 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.6 )
+                    case EndpointCatchupCacheStep
+                    solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                              ratchet_key(~A.1, association_id.1, n, key_core),
+                                              static_mac_core,
+                                              association_mac_key(~A.1, association_id.1, static_mac_core),
+                                              read_status, lineage_kdh
+                           ) ▶₂ #g )
+                      case GetPreKeyData
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_1
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_2
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                          ratchet_key(~A.1, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(~A.1, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.9 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.7 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretControlState( B, 'KDH', association_id.1, n,
+                                                  static_mac_core.1, static_mac_key,
+                                                  <'catchup', E_AB, E_BA, A.1, n, S_AB, PreKeyData_Y,
+                                                   'stepped'>
+                   ) ▶₂ #s )
+              case EndpointCatchupCacheStep
+              solve( CatchupChainToken( E_BA, E_AB, A.1, B, association_id.1,
+                                        next_key_secret_counter(m)
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                              ratchet_key(B, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(B, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                                  ratchet_key(B, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m.1,
+                                                    key_secret,
+                                                    end_to_end_key_share(ratchet_key(B, association_id.1, m.1,
+                                                                                     key_core.2)),
+                                                    lineage_status
+                             ) @ #vr.4 )
+                        case EndpointCatchupCacheStep
+                        solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m.1,
+                                                        next_key_secret_counter(m.1)
+                               ) @ #vr.4 )
+                          case EndpointCatchupCacheStep
+                          solve( KDHKeySecretState( 'KDH', B, association_id.1,
+                                                    next_key_secret_counter(m), key_core,
+                                                    ratchet_key(B, association_id.1,
+                                                                next_key_secret_counter(m), key_core),
+                                                    static_mac_core,
+                                                    association_mac_key(B, association_id.1, static_mac_core),
+                                                    read_status, lineage_kdh
+                                 ) ▶₂ #g )
+                            case GetPreKeyData
+                            by contradiction
+                          next
+                            case RevealKDHKeySecretState
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              ratchet_key(~A.1, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                                  ratchet_key(~A.1, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1,
+                                                next_key_secret_counter(m), key_core,
+                                                ratchet_key(~A.1, association_id.1,
+                                                            next_key_secret_counter(m), key_core),
+                                                static_mac_core,
+                                                association_mac_key(~A.1, association_id.1, static_mac_core),
+                                                read_status, lineage_kdh
+                             ) ▶₂ #g )
+                        case GetPreKeyData
+                        by contradiction
+                      next
+                        case RevealKDHKeySecretState
+                        by contradiction
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case RevealEndpointCatchupState
+              solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, association_id.1, n
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              key_secret,
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.3)),
+                                              lineage_status.1
+                       ) @ #vr.6 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.6 )
+                    case EndpointCatchupCacheStep
+                    solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                              ratchet_key(~A.1, association_id.1, n, key_core),
+                                              static_mac_core,
+                                              association_mac_key(~A.1, association_id.1, static_mac_core),
+                                              read_status, lineage_kdh
+                           ) ▶₂ #g )
+                      case GetPreKeyData
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_1
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_2
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                          ratchet_key(~A.1, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(~A.1, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.9 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.7 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_3
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( (last(#s))  ∥ (last(#g))  ∥
+             ((ratchet_key(B, association_id, n, key_core) =
+               ratchet_key(B, association_id, n, key_core.1)) ∧
+              (end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+               end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+        case case_1
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretControlState( B, 'KDH', association_id.1, n,
+                                                  static_mac_core.1, static_mac_key,
+                                                  <'catchup', E_AB, E_BA, A.1, n, S_AB, PreKeyData_Y,
+                                                   'stepped'>
+                   ) ▶₂ #s )
+              case EndpointCatchupCacheStep
+              solve( CatchupChainToken( E_BA, E_AB, A.1, B, association_id.1,
+                                        next_key_secret_counter(m)
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                              ratchet_key(B, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(B, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                                  ratchet_key(B, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m.1,
+                                                    key_secret,
+                                                    end_to_end_key_share(ratchet_key(B, association_id.1, m.1,
+                                                                                     key_core.2)),
+                                                    lineage_status
+                             ) @ #vr.4 )
+                        case EndpointCatchupCacheStep
+                        solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m.1,
+                                                        next_key_secret_counter(m.1)
+                               ) @ #vr.4 )
+                          case EndpointCatchupCacheStep
+                          solve( KDHKeySecretState( 'KDH', B, association_id.1,
+                                                    next_key_secret_counter(m), key_core,
+                                                    ratchet_key(B, association_id.1,
+                                                                next_key_secret_counter(m), key_core),
+                                                    static_mac_core,
+                                                    association_mac_key(B, association_id.1, static_mac_core),
+                                                    read_status, lineage_kdh
+                                 ) ▶₂ #g )
+                            case GetPreKeyData
+                            by contradiction
+                          next
+                            case RevealKDHKeySecretState
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              ratchet_key(~A.1, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                                  ratchet_key(~A.1, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1,
+                                                next_key_secret_counter(m), key_core,
+                                                ratchet_key(~A.1, association_id.1,
+                                                            next_key_secret_counter(m), key_core),
+                                                static_mac_core,
+                                                association_mac_key(~A.1, association_id.1, static_mac_core),
+                                                read_status, lineage_kdh
+                             ) ▶₂ #g )
+                        case GetPreKeyData
+                        by contradiction
+                      next
+                        case RevealKDHKeySecretState
+                        by contradiction
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case RevealEndpointCatchupState
+              solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, association_id.1, n
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              key_secret,
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.3)),
+                                              lineage_status.1
+                       ) @ #vr.6 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.6 )
+                    case EndpointCatchupCacheStep
+                    solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                              ratchet_key(~A.1, association_id.1, n, key_core),
+                                              static_mac_core,
+                                              association_mac_key(~A.1, association_id.1, static_mac_core),
+                                              read_status, lineage_kdh
+                           ) ▶₂ #g )
+                      case GetPreKeyData
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_1
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_2
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                          ratchet_key(~A.1, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(~A.1, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.9 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.7 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretControlState( B, 'KDH', association_id.1, n,
+                                                  static_mac_core.1, static_mac_key,
+                                                  <'catchup', E_AB, E_BA, A.1, n, S_AB, PreKeyData_Y,
+                                                   'stepped'>
+                   ) ▶₂ #s )
+              case EndpointCatchupCacheStep
+              solve( CatchupChainToken( E_BA, E_AB, A.1, B, association_id.1,
+                                        next_key_secret_counter(m)
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                              ratchet_key(B, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(B, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m,
+                                                  ratchet_key(B, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( EndpointKeySecretUsed( B, 'KDH', association_id.1, m.1,
+                                                    key_secret,
+                                                    end_to_end_key_share(ratchet_key(B, association_id.1, m.1,
+                                                                                     key_core.2)),
+                                                    lineage_status
+                             ) @ #vr.4 )
+                        case EndpointCatchupCacheStep
+                        solve( EndpointKeySecretRolled( B, 'KDH', association_id.1, m.1,
+                                                        next_key_secret_counter(m.1)
+                               ) @ #vr.4 )
+                          case EndpointCatchupCacheStep
+                          solve( KDHKeySecretState( 'KDH', B, association_id.1,
+                                                    next_key_secret_counter(m), key_core,
+                                                    ratchet_key(B, association_id.1,
+                                                                next_key_secret_counter(m), key_core),
+                                                    static_mac_core,
+                                                    association_mac_key(B, association_id.1, static_mac_core),
+                                                    read_status, lineage_kdh
+                                 ) ▶₂ #g )
+                            case GetPreKeyData
+                            by contradiction
+                          next
+                            case RevealKDHKeySecretState
+                            by contradiction
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              ratchet_key(~A.1, association_id.1, m, key_core.1),
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.1)),
+                                              lineage_status
+                       ) @ #vr.3 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.3 )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                                  ratchet_key(~A.1, association_id.1, m, key_core.1), S_Y,
+                                                  lineage
+                           ) @ #vr.3 )
+                      case EndpointCatchupCacheStep
+                      solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1,
+                                                next_key_secret_counter(m), key_core,
+                                                ratchet_key(~A.1, association_id.1,
+                                                            next_key_secret_counter(m), key_core),
+                                                static_mac_core,
+                                                association_mac_key(~A.1, association_id.1, static_mac_core),
+                                                read_status, lineage_kdh
+                             ) ▶₂ #g )
+                        case GetPreKeyData
+                        by contradiction
+                      next
+                        case RevealKDHKeySecretState
+                        by contradiction
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case RevealEndpointCatchupState
+              solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, association_id.1, n
+                     ) ▶₃ #s )
+                case EndpointCatchupCacheStep
+                solve( EndpointKeySecretUsed( ~A.1, 'KDH', association_id.1, m,
+                                              key_secret,
+                                              end_to_end_key_share(ratchet_key(~A.1, association_id.1, m,
+                                                                               key_core.3)),
+                                              lineage_status.1
+                       ) @ #vr.6 )
+                  case EndpointCatchupCacheStep
+                  solve( EndpointKeySecretRolled( ~A.1, 'KDH', association_id.1, m,
+                                                  next_key_secret_counter(m)
+                         ) @ #vr.6 )
+                    case EndpointCatchupCacheStep
+                    solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                              ratchet_key(~A.1, association_id.1, n, key_core),
+                                              static_mac_core,
+                                              association_mac_key(~A.1, association_id.1, static_mac_core),
+                                              read_status, lineage_kdh
+                           ) ▶₂ #g )
+                      case GetPreKeyData
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_1
+                      by contradiction
+                    next
+                      case RevealKDHKeySecretState_case_2
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              next
+                case EstablishEndToEndKey_RespondCatchup
+                by contradiction
+              next
+                case RevealEndpointCatchupState
+                solve( KDHKeySecretState( 'KDH', ~A.1, association_id.1, n, key_core,
+                                          ratchet_key(~A.1, association_id.1, n, key_core), static_mac_core,
+                                          association_mac_key(~A.1, association_id.1, static_mac_core),
+                                          read_status, lineage_kdh
+                       ) ▶₂ #g )
+                  case GetPreKeyData
+                  by contradiction
+                next
+                  case RevealKDHKeySecretState_case_1
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.9 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                next
+                  case RevealKDHKeySecretState_case_2
+                  by contradiction
+                next
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                         ) ▶₀ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                      key_core,
+                                                      ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                      read_status, lineage_endpoint
+                           ) ▶₁ #s )
+                      case RevealEndpointCatchupState
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core.1,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                    key_core.1),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.3 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                              'c0', static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id.1,
+                                                                                  static_mac_core),
+                                                              <'catchup', E_AB, E_BA, A.2, 'c0', S_AB,
+                                                               PreKeyData_Y, 'stepped'>
+                               ) ▶₂ #vr.3 )
+                          case RevealEndpointCatchupState
+                          solve( CatchupChainToken( E_BA, E_AB, A.2, ~A.1, ~association_id.1, 'c0'
+                                 ) ▶₃ #vr.3 )
+                            case EndpointCatchupCacheStep
+                            by contradiction
+                          next
+                            case EstablishEndToEndKey_RespondCatchup
+                            by contradiction
+                          next
+                            case RevealEndpointCatchupState
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                              key_core.1,
+                                                              ratchet_key(~A.1, ~association_id.1, m,
+                                                                          key_core.1),
+                                                              'not_read', lineage_status
+                                   ) ▶₁ #vr.6 )
+                              case EndpointCatchupCacheStep
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_1
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_2
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_3
+                              by contradiction
+                            next
+                              case EndpointCatchupMatch_case_4
+                              by contradiction
+                            next
+                              case EstablishEndToEndKey_RespondCurrent
+                              by contradiction
+                            next
+                              case SetupAssociation
+                              solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                                key_core,
+                                                                ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                            key_core),
+                                                                'not_read', lineage_status
+                                     ) ▶₁ #vr.7 )
+                                case SetupAssociation
+                                by contradiction
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    next
+                      case RevealEndpointKeySecretState
+                      by contradiction
+                    next
+                      case SetupAssociation
+                      by contradiction
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_3
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( (¬(ratchet_key(B, association_id, n, key_core) =
+              ratchet_key(B, association_id, n, key_core.1)))  ∥
+           (¬(end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+              end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+      case case_1
+      solve( (last(#s))  ∥ (last(#g))  ∥
+             ((ratchet_key(B, association_id, n, key_core) =
+               ratchet_key(B, association_id, n, key_core.1)) ∧
+              (end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+               end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+        case case_1
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( !Endpoint( A.1 ) ▶₄ #s )
+              case CreateEndpoint
+              solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                        ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                        association_mac_key(B, association_id.1, static_mac_core),
+                                        read_status, lineage_kdh
+                     ) ▶₂ #g )
+                case GetPreKeyData
+                by contradiction
+              next
+                case RevealKDHKeySecretState_case_1
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.8 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.8 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              next
+                case RevealKDHKeySecretState_case_2
+                by contradiction
+              next
+                case SetupAssociation
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.6 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.6 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( !Endpoint( A.1 ) ▶₄ #s )
+              case CreateEndpoint
+              solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                        ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                        association_mac_key(B, association_id.1, static_mac_core),
+                                        read_status, lineage_kdh
+                     ) ▶₂ #g )
+                case GetPreKeyData
+                by contradiction
+              next
+                case RevealKDHKeySecretState_case_1
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.8 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.8 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              next
+                case RevealKDHKeySecretState_case_2
+                by contradiction
+              next
+                case SetupAssociation
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.6 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.6 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_3
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( (last(#s))  ∥ (last(#g))  ∥
+             ((ratchet_key(B, association_id, n, key_core) =
+               ratchet_key(B, association_id, n, key_core.1)) ∧
+              (end_to_end_key_share(ratchet_key(B, association_id, n, key_core)) =
+               end_to_end_key_share(ratchet_key(B, association_id, n, key_core.1)))) )
+        case case_1
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( !Endpoint( A.1 ) ▶₄ #s )
+              case CreateEndpoint
+              solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                        ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                        association_mac_key(B, association_id.1, static_mac_core),
+                                        read_status, lineage_kdh
+                     ) ▶₂ #g )
+                case GetPreKeyData
+                by contradiction
+              next
+                case RevealKDHKeySecretState_case_1
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.8 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.8 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              next
+                case RevealKDHKeySecretState_case_2
+                by contradiction
+              next
+                case SetupAssociation
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.6 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.6 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( !Endpoint( A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( !Endpoint( A.1 ) ▶₄ #s )
+              case CreateEndpoint
+              solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                        ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                        association_mac_key(B, association_id.1, static_mac_core),
+                                        read_status, lineage_kdh
+                     ) ▶₂ #g )
+                case GetPreKeyData
+                by contradiction
+              next
+                case RevealKDHKeySecretState_case_1
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.8 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.8 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              next
+                case RevealKDHKeySecretState_case_2
+                by contradiction
+              next
+                case SetupAssociation
+                solve( EndpointRatchetPosition( ~association_id.1, ~A.1, 'KDH', 'c0'
+                       ) ▶₅ #s )
+                  case SetupAssociation
+                  solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                    key_core,
+                                                    ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                    read_status, lineage_endpoint
+                         ) ▶₆ #s )
+                    case RevealEndpointCatchupState
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id.1,
+                                                          'c0', static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id.1,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₇ #s )
+                      case EstablishEndToEndKey_RespondCached_case_1
+                      by contradiction
+                    next
+                      case EstablishEndToEndKey_RespondCached_case_2
+                      by contradiction
+                    next
+                      case RevealEndpointKeySecretState
+                      by solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                           key_core,
+                                                           ratchet_key(~A.1, ~association_id.1, 'c0',
+                                                                       key_core),
+                                                           'not_read', lineage_status
+                                ) ▶₁ #vr.6 )
+                    next
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id.1,
+                                                        key_core,
+                                                        ratchet_key(~A.1, ~association_id.1, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₁ #vr.6 )
+                        case SetupAssociation
+                        by contradiction
+                      qed
+                    qed
+                  next
+                    case RevealEndpointKeySecretState
+                    by contradiction
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case case_3
+        by contradiction
+      qed
+    qed
+  qed
+qed
+
+lemma initiator_accept_has_kdh_key_use
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #a.
+       InitiatorAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y,
+                 <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                 end_to_end_key(<S_Y, S_AB>)) @ #a
+     ==> Ex key_secret lineage_status #g.
+           KDHKeySecretUsed('KDH', B, association_id, n,
+                 key_secret, S_Y, lineage_status) @ #g
+         & #g < #a"
+simplify
+by contradiction
+
+lemma responder_accept_has_endpoint_key_use
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #b.
+       ResponderAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y,
+                 <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                 end_to_end_key(<S_Y, S_AB>)) @ #b
+     ==> Ex key_secret lineage_status #s.
+           EndpointKeySecretUsed(B, 'KDH', association_id, n,
+                 key_secret, S_Y, lineage_status) @ #s
+         & #s < #b"
+simplify
+solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                         mac(confirmation_key(<S_Y, S_AB>), <'ConfirmB', E_AB, E_BA>)
+       ) @ #s )
+  case EndpointCatchupMatch
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+qed

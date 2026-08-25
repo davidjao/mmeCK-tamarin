@@ -1,0 +1,47 @@
+tactic: catchup_chain_token_uniqueness
+presort: C
+prio:
+    regex "contradiction" | regex "IH"
+prio:
+    regex "last\(" | regex "#.*<.*#"
+prio:
+    regex "ResponderCatchupCompleted" | regex "CatchupChainToken"
+deprio:
+    regex "EndpointRatchetPosition" | regex "EndpointKeySecretRawState"
+deprio:
+    regex "EndpointKeySecretControlState" | regex "!KU"
+
+lemma catchup_finish_at_most_once
+  [reuse, use_induction, heuristic={catchup_chain_token_uniqueness}]:
+  "All E_AB1 E_AB2 E_BA A1 A2 B1 B2 association_id1 association_id2
+       n1 n2 #i #j.
+       ResponderCatchupCompleted(E_AB1, E_BA, A1, B1, 'KDH',
+           association_id1, n1) @ #i
+     & ResponderCatchupCompleted(E_AB2, E_BA, A2, B2, 'KDH',
+           association_id2, n2) @ #j
+     & #i < #j
+     ==> F"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  by contradiction
+qed
+
+lemma catchup_completion_unique_for_e_ba
+  [reuse, heuristic={catchup_chain_token_uniqueness}]:
+  "All E_AB1 E_AB2 E_BA A1 A2 B1 B2 association_id1 association_id2
+       n1 n2 #i #j.
+       ResponderCatchupCompleted(E_AB1, E_BA, A1, B1, 'KDH',
+           association_id1, n1) @ #i
+     & ResponderCatchupCompleted(E_AB2, E_BA, A2, B2, 'KDH',
+           association_id2, n2) @ #j
+     ==> #i = #j
+       & E_AB1 = E_AB2
+       & A1 = A2
+       & B1 = B2
+       & association_id1 = association_id2
+       & n1 = n2"
+simplify
+by contradiction

@@ -1,0 +1,2635 @@
+lemma kdh_share_status_is_valid [reuse, use_induction, heuristic=I]:
+  all-traces
+  "∀ B association_id n key_secret S_Y lineage_status #g.
+    (KDHKeySecretUsed( 'KDH', B, association_id, n, key_secret, S_Y,
+                       lineage_status
+     ) @ #g) ⇒
+    ((lineage_status = 'clean') ∨ (lineage_status = 'compromised'))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#g))  ∥ (lineage_status = 'clean')  ∥
+         (lineage_status = 'compromised') )
+    case case_1
+    solve( !Endpoint( A ) ▶₀ #g )
+      case CreateEndpoint
+      solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+             ) ▶₁ #g )
+        case SetupAssociation
+        solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                  ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                  association_mac_key(B, association_id.1, static_mac_core),
+                                  read_status, lineage_status
+               ) ▶₂ #g )
+          case GetPreKeyData
+          solve( (lineage_status = 'clean')  ∥
+                 (lineage_status = 'compromised') )
+            case case_1
+            by contradiction
+          next
+            case case_2
+            by contradiction
+          qed
+        next
+          case RevealKDHKeySecretState_case_1
+          by contradiction
+        next
+          case RevealKDHKeySecretState_case_2
+          by contradiction
+        next
+          case SetupAssociation
+          by contradiction
+        qed
+      qed
+    qed
+  next
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  qed
+qed
+
+lemma endpoint_share_status_is_valid [reuse, use_induction, heuristic=I]:
+  all-traces
+  "∀ B association_id n key_secret S_Y lineage_status #s.
+    (EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret,
+                            S_Y, lineage_status
+     ) @ #s) ⇒
+    ((lineage_status = 'clean') ∨ (lineage_status = 'compromised'))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#s))  ∥ (lineage_status = 'clean')  ∥
+         (lineage_status = 'compromised') )
+    case case_1
+    solve( EndpointKeySecretUsed( B, 'KDH', association_id, n,
+                                  key_secret, S_Y, lineage_status
+           ) @ #s )
+      case EndpointCatchupCacheStep
+      solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                        key_core, ratchet_key(B, association_id, n, key_core),
+                                        read_status, lineage_status
+             ) ▶₁ #s )
+        case EndpointCatchupCacheStep
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_1
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_2
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_3
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_4
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_RespondCurrent
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_1
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_2
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_3
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_4
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_5
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_6
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_7
+        by contradiction
+      next
+        case SetupAssociation
+        by contradiction
+      qed
+    next
+      case EndpointCatchupMatch
+      solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                        roll_secret(ratchet_key(B, association_id, previous,
+                                                                key_core)),
+                                        ratchet_key(B, association_id,
+                                                    next_key_secret_counter(previous),
+                                                    roll_secret(ratchet_key(B, association_id,
+                                                                            previous, key_core))),
+                                        read_status, lineage_status
+             ) ▶₁ #s )
+        case EndpointCatchupCacheStep
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState
+        by contradiction
+      qed
+    next
+      case EstablishEndToEndKey_RespondCurrent
+      solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                        key_core, ratchet_key(B, association_id, n, key_core),
+                                        read_status, lineage_status
+             ) ▶₆ #s )
+        case EndpointCatchupCacheStep
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_1
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_2
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_3
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_4
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_RespondCurrent
+        solve( (lineage_status = 'clean')  ∥
+               (lineage_status = 'compromised') )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_1
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_2
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_3
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_4
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_5
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_6
+        by contradiction
+      next
+        case RevealEndpointKeySecretState_case_7
+        by contradiction
+      next
+        case SetupAssociation
+        by contradiction
+      qed
+    qed
+  next
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  qed
+qed
+
+lemma initiator_accept_records_kdh_share [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #a.
+    (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                        S_Y, <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                        end_to_end_key(<S_Y, S_AB>)
+     ) @ #a) ⇒
+    (∃ lineage_status #g.
+      (KDHShareLineageRecorded( A, B, 'KDH', association_id, n, S_Y,
+                                lineage_status
+       ) @ #g) ∧
+      (#g < #a))"
+simplify
+by contradiction
+
+lemma responder_accept_records_endpoint_share [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #b.
+    (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                        S_Y, <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                        end_to_end_key(<S_Y, S_AB>)
+     ) @ #b) ⇒
+    (∃ lineage_status #s.
+      (EndpointShareLineageRecorded( A, B, 'KDH', association_id, n, S_Y,
+                                     lineage_status
+       ) @ #s) ∧
+      (#s < #b))"
+simplify
+solve( EndpointKeySecretUsed( B, 'KDH', association_id, n,
+                              key_secret, S_Y, lineage_status
+       ) @ #s )
+  case EndpointCatchupCacheStep
+  solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id,
+                           n,
+                           end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                           <A, B, 'KDH', n,
+                            <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>, E_AB, E_BA, S_AB
+                           >,
+                           mac(confirmation_key(<
+                                                 end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                  n, key_core)),
+                                                 S_AB>),
+                               <'ConfirmB', E_AB, E_BA>)
+         ) @ #s.2 )
+    case EstablishEndToEndKey_RespondCached
+    by contradiction
+  qed
+next
+  case EndpointCatchupMatch
+  solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id,
+                           next_key_secret_counter(previous),
+                           end_to_end_key_share(ratchet_key(B, association_id,
+                                                            next_key_secret_counter(previous),
+                                                            roll_secret(ratchet_key(B,
+                                                                                    association_id,
+                                                                                    previous,
+                                                                                    key_core)))),
+                           <A, B, 'KDH', next_key_secret_counter(previous),
+                            <A, 'KDH', next_key_secret_counter(previous),
+                             mac(static_mac_key, <A, 'KDH', next_key_secret_counter(previous)>)
+                            >,
+                            E_AB, E_BA, S_AB>,
+                           mac(confirmation_key(<
+                                                 end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                  next_key_secret_counter(previous),
+                                                                                  roll_secret(ratchet_key(B,
+                                                                                                          association_id,
+                                                                                                          previous,
+                                                                                                          key_core)))),
+                                                 S_AB>),
+                               <'ConfirmB', E_AB, E_BA>)
+         ) @ #s )
+    case EndpointCatchupMatch
+    by contradiction
+  qed
+next
+  case EstablishEndToEndKey_RespondCurrent
+  solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id,
+                           n,
+                           end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                           <A, B, 'KDH', n,
+                            <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>, E_AB, E_BA, S_AB
+                           >,
+                           mac(confirmation_key(<
+                                                 end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                  n, key_core)),
+                                                 S_AB>),
+                               <'ConfirmB', E_AB, E_BA>)
+         ) @ #s )
+    case EstablishEndToEndKey_RespondCurrent
+    by contradiction
+  qed
+qed
+
+lemma pending_reveal_precedes_matching_accept [reuse, use_induction, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #r #a.
+    ((PendingSYRevealed( A, B, 'KDH', association_id, n, S_Y,
+                         PreKeyData_Y
+      ) @ #r) ∧
+     (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                         S_Y, <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                         end_to_end_key(<S_Y, S_AB>)
+      ) @ #a)) ⇒
+    (#r < #a)"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( !EndpointCorrupted( A ) ▶₀ #r )
+    case CorruptEndpoint
+    solve( PendingGetPreKeyData( ~A, B, 'KDH', association_id, n,
+                                 key_core, ratchet_key(B, association_id, n, key_core),
+                                 end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                 <~A, 'KDH', n,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <~A, 'KDH', n>)
+                                 >,
+                                 'not_read'
+           ) ▶₁ #r )
+      case GetPreKeyData
+      solve( InitiatorSessionState( ~E_AB, ~A, B, 'KDH', association_id,
+                                    n, key_core, ratchet_key(B, association_id, n, key_core),
+                                    end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                     key_core)),
+                                    $S_AB,
+                                    <~A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <~A, 'KDH', n>)
+                                    >,
+                                    read_status
+             ) ▶₀ #a )
+        case EstablishEndToEndKey_Init
+        by contradiction
+      next
+        case RevealInitiatorS_Y
+        by contradiction
+      qed
+    qed
+  qed
+qed
+
+lemma initiator_reveal_before_matching_accept [reuse, use_induction, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y context key #r #a.
+    ((InitiatorSYRevealed( E_AB, A, B, 'KDH', association_id, n, S_Y
+      ) @ #r) ∧
+     (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                         S_Y, context, key
+      ) @ #a)) ⇒
+    (#r < #a)"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( !EndpointCorrupted( A ) ▶₀ #r )
+    case CorruptEndpoint
+    solve( InitiatorSessionState( ~E_AB, ~A, B, 'KDH', association_id,
+                                  n, key_core, ratchet_key(B, association_id, n, key_core),
+                                  end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                  $S_AB,
+                                  <~A, 'KDH', n,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <~A, 'KDH', n>)
+                                  >,
+                                  'not_read'
+           ) ▶₁ #r )
+      case EstablishEndToEndKey_Init_case_1
+      by contradiction
+    next
+      case EstablishEndToEndKey_Init_case_2
+      by contradiction
+    qed
+  qed
+qed
+
+lemma responder_reveal_before_matching_accept [reuse, use_induction, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y context key #r #b.
+    ((ResponderSYRevealed( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                           S_Y, context
+      ) @ #r) ∧
+     (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                         S_Y, context, key
+      ) @ #b)) ⇒
+    (#r < #b)"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( !EndpointCorrupted( B ) ▶₀ #r )
+    case CorruptEndpoint
+    solve( ResponderSessionState( A, ~A.1, 'KDH', association_id, n,
+                                  S_Y, S_AB, <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>,
+                                  E_AB, E_BA, 'not_read'
+           ) ▶₁ #r )
+      case EndpointCatchupMatch_case_1
+      solve( !KU( ~A ) @ #vk.4 )
+        case CreateEndpoint
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_5
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_6
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_7
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_8
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_2
+      solve( !KU( ~A ) @ #vk.4 )
+        case CreateEndpoint
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_5
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_6
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_7
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_8
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      next_key_secret_counter(m),
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                       next_key_secret_counter(m),
+                                                                       roll_secret(ratchet_key(~A.1,
+                                                                                               association_id,
+                                                                                               m,
+                                                                                               key_core)))),
+                                      S_AB,
+                                      <~A, 'KDH', next_key_secret_counter(m),
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', next_key_secret_counter(m)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_3
+      solve( !KU( ~A ) @ #vk.4 )
+        case CreateEndpoint
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_1
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_2
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_3
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_4
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_5
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_6
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_7
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_8
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_1
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_2
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_3
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_4
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      qed
+    next
+      case EndpointCatchupMatch_case_4
+      solve( !KU( ~A ) @ #vk.4 )
+        case CreateEndpoint
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_1
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_2
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_3
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_4
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_5
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_6
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_7
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_8
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_1
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_2
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_3
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_4
+        solve( ResponderSessionState( ~A.1, ~A, 'KDH', association_id,
+                                      next_key_secret_counter(previous),
+                                      end_to_end_key_share(ratchet_key(~A, association_id,
+                                                                       next_key_secret_counter(previous),
+                                                                       roll_secret(ratchet_key(~A,
+                                                                                               association_id,
+                                                                                               previous,
+                                                                                               key_core)))),
+                                      S_AB.1,
+                                      <~A.1, 'KDH', next_key_secret_counter(previous),
+                                       mac(association_mac_key(~A, association_id,
+                                                               static_mac_core.1),
+                                           <~A.1, 'KDH', next_key_secret_counter(previous)>)
+                                      >,
+                                      E_AB, ~E_BA, read_status.1
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      qed
+    next
+      case EstablishEndToEndKey_RespondCached
+      solve( !KU( ~A ) @ #vk.4 )
+        case CreateEndpoint
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_5
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_6
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_7
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_8
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      qed
+    next
+      case EstablishEndToEndKey_RespondCurrent
+      solve( !KU( ~A ) @ #vk.4 )
+        case CreateEndpoint
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_5
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_6
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_7
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case EstablishEndToEndKey_Init_case_8
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_2
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_3
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      next
+        case RevealPendingS_Y_case_4
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, n,
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, n,
+                                                                       key_core)),
+                                      S_AB,
+                                      <~A, 'KDH', n,
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', n>)
+                                      >,
+                                      E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case RevealResponderS_Y
+          by contradiction
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma matching_kdh_share_leak_needs_corruption [reuse, heuristic=I]:
+  all-traces
+  "∀ A B association_id n key_secret PreKeyData_Y A1 B1
+     association_id1 n1 S_AB #g #d.
+    ((GetPreKeyDataCompleted( A, B, 'KDH', association_id, n,
+                              end_to_end_key_share(key_secret), PreKeyData_Y
+      ) @ #g) ∧
+     (AdversaryDerivedEndToEndKeyFromKDHLineage( A1, B1,
+                                                 association_id1, n1,
+                                                 end_to_end_key_share(key_secret), S_AB
+      ) @ #d)) ⇒
+    (∃ #c. (CorruptKDH( 'KDH' ) @ #c) ∧ (#c < #g))"
+simplify
+by contradiction
+
+lemma matching_endpoint_share_leak_needs_corruption [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n key_secret S_AB PreKeyData_Y A1
+     B1 association_id1 n1 #b #d.
+    ((ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                         end_to_end_key_share(key_secret),
+                         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                         end_to_end_key(<end_to_end_key_share(key_secret), S_AB>)
+      ) @ #b) ∧
+     (AdversaryDerivedEndToEndKeyFromEndpointLineage( A1, B1,
+                                                      association_id1, n1,
+                                                      end_to_end_key_share(key_secret), S_AB
+      ) @ #d)) ⇒
+    (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ (#c < #b))"
+simplify
+solve( EndpointShareLineageRecorded( A1, B1, 'KDH',
+                                     association_id1, n1,
+                                     end_to_end_key_share(key_secret),
+                                     'compromised'
+       ) @ #s )
+  case EndpointCatchupMatch
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+qed
+
+lemma matching_pending_reveal_needs_corruption [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n key_secret S_AB PreKeyData_Y A1
+     B1 association_id1 n1 #a #d.
+    ((InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                         end_to_end_key_share(key_secret),
+                         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                         end_to_end_key(<end_to_end_key_share(key_secret), S_AB>)
+      ) @ #a) ∧
+     (AdversaryDerivedEndToEndKeyFromPendingDisclosure( A1, B1,
+                                                        association_id1, n1,
+                                                        end_to_end_key_share(key_secret), S_AB
+      ) @ #d)) ⇒
+    (∃ #c. (CorruptEndpoint( A ) @ #c) ∧ (#c < #a))"
+simplify
+by contradiction
+
+lemma matching_initiator_reveal_needs_corruption [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n key_secret S_AB PreKeyData_Y
+     E_AB1 A1 B1 association_id1 n1 #a #d.
+    ((InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                         end_to_end_key_share(key_secret),
+                         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                         end_to_end_key(<end_to_end_key_share(key_secret), S_AB>)
+      ) @ #a) ∧
+     (AdversaryDerivedEndToEndKeyFromInitiatorDisclosure( E_AB1, A1, B1,
+                                                          association_id1, n1,
+                                                          end_to_end_key_share(key_secret), S_AB
+      ) @ #d)) ⇒
+    (∃ #c. (CorruptEndpoint( A ) @ #c) ∧ (#c < #a))"
+simplify
+solve( InitiatorSessionState( ~E_AB, A, B, 'KDH', association_id,
+                              n, key_core, ratchet_key(B, association_id, n, key_core),
+                              end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                              $S_AB,
+                              <A, 'KDH', n,
+                               mac(association_mac_key(B, association_id, static_mac_core),
+                                   <A, 'KDH', n>)
+                              >,
+                              read_status
+       ) ▶₀ #a )
+  case EstablishEndToEndKey_Init_case_1
+  by solve( !InitiatorShareDisclosed( E_AB1, ~A, B, 'KDH',
+                                      association_id, n,
+                                      end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                       key_core))
+            ) ▶₀ #d )
+next
+  case EstablishEndToEndKey_Init_case_2
+  by contradiction
+next
+  case RevealInitiatorS_Y_case_1
+  by contradiction
+next
+  case RevealInitiatorS_Y_case_2
+  by contradiction
+qed
+
+lemma matching_responder_reveal_needs_corruption [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n key_secret S_AB PreKeyData_Y
+     E_AB1 E_BA1 A1 B1 association_id1 n1 #b #d.
+    ((ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                         end_to_end_key_share(key_secret),
+                         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                         end_to_end_key(<end_to_end_key_share(key_secret), S_AB>)
+      ) @ #b) ∧
+     (AdversaryDerivedEndToEndKeyFromResponderDisclosure( E_AB1, E_BA1,
+                                                          A1, B1, association_id1, n1,
+                                                          end_to_end_key_share(key_secret), S_AB
+      ) @ #d)) ⇒
+    (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ (#c < #b))"
+simplify
+solve( EndpointKeySecretUsed( B, 'KDH', association_id, n,
+                              key_secret.1, end_to_end_key_share(key_secret), lineage_status
+       ) @ #s )
+  case EndpointCatchupCacheStep
+  solve( EndpointShareLineageRecorded( A, B, 'KDH', association_id,
+                                       n,
+                                       end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                        key_core)),
+                                       lineage_status.5
+         ) @ #s.2 )
+    case EstablishEndToEndKey_RespondCached
+    solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id,
+                             n,
+                             end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                             <A, B, 'KDH', n,
+                              <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>, E_AB, E_BA, S_AB
+                             >,
+                             mac(confirmation_key(<
+                                                   end_to_end_key_share(ratchet_key(B,
+                                                                                    association_id,
+                                                                                    n, key_core)),
+                                                   S_AB>),
+                                 <'ConfirmB', E_AB, E_BA>)
+           ) @ #s.2 )
+      case EstablishEndToEndKey_RespondCached
+      solve( ResponderSessionState( A, B, 'KDH', association_id, n,
+                                    end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                     key_core)),
+                                    S_AB,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    E_AB, ~E_BA, read_status
+             ) ▶₀ #b )
+        case EstablishEndToEndKey_RespondCached_case_1
+        solve( !KU( ~A ) @ #vk.14 )
+          case CreateEndpoint
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_1
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_2
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_3
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_4
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_5
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_6
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_7
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_8
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_1
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_2
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_3
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_4
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        qed
+      next
+        case EstablishEndToEndKey_RespondCached_case_2
+        by contradiction
+      next
+        case RevealResponderS_Y
+        by contradiction
+      qed
+    qed
+  qed
+next
+  case EndpointCatchupMatch
+  solve( EndpointShareLineageRecorded( A, B, 'KDH', association_id,
+                                       next_key_secret_counter(previous),
+                                       end_to_end_key_share(ratchet_key(B, association_id,
+                                                                        next_key_secret_counter(previous),
+                                                                        roll_secret(ratchet_key(B,
+                                                                                                association_id,
+                                                                                                previous,
+                                                                                                key_core)))),
+                                       lineage_status.7
+         ) @ #s.2 )
+    case EndpointCatchupMatch
+    solve( ResponderSentM_B( E_AB.1, E_BA.1, A, B, 'KDH',
+                             association_id, next_key_secret_counter(previous),
+                             end_to_end_key_share(ratchet_key(B, association_id,
+                                                              next_key_secret_counter(previous),
+                                                              roll_secret(ratchet_key(B,
+                                                                                      association_id,
+                                                                                      previous,
+                                                                                      key_core)))),
+                             <A, B, 'KDH', next_key_secret_counter(previous),
+                              <A, 'KDH', next_key_secret_counter(previous),
+                               mac(static_mac_key.1,
+                                   <A, 'KDH', next_key_secret_counter(previous)>)
+                              >,
+                              E_AB.1, E_BA.1, S_AB.1>,
+                             mac(confirmation_key(<
+                                                   end_to_end_key_share(ratchet_key(B,
+                                                                                    association_id,
+                                                                                    next_key_secret_counter(previous),
+                                                                                    roll_secret(ratchet_key(B,
+                                                                                                            association_id,
+                                                                                                            previous,
+                                                                                                            key_core)))),
+                                                   S_AB.1>),
+                                 <'ConfirmB', E_AB.1, E_BA.1>)
+           ) @ #s )
+      case EndpointCatchupMatch
+      solve( ResponderSessionState( A, B, 'KDH', association_id,
+                                    next_key_secret_counter(previous),
+                                    end_to_end_key_share(ratchet_key(B, association_id,
+                                                                     next_key_secret_counter(previous),
+                                                                     roll_secret(ratchet_key(B,
+                                                                                             association_id,
+                                                                                             previous,
+                                                                                             key_core)))),
+                                    S_AB.1,
+                                    <A, 'KDH', next_key_secret_counter(previous),
+                                     mac(association_mac_key(B, association_id, static_mac_core.1),
+                                         <A, 'KDH', next_key_secret_counter(previous)>)
+                                    >,
+                                    E_AB, ~E_BA, read_status.1
+             ) ▶₀ #b )
+        case EndpointCatchupMatch_case_1
+        solve( !KU( ~A ) @ #vk.5 )
+          case CreateEndpoint
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_1
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_2
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_3
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_4
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_5
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_6
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_7
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_8
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_1
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_2
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_3
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_4
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter(previous),
+                                                                               roll_secret(ratchet_key(B,
+                                                                                                       association_id,
+                                                                                                       previous,
+                                                                                                       key_core))))
+                    ) ▶₀ #d )
+        qed
+      next
+        case EndpointCatchupMatch_case_2
+        by contradiction
+      next
+        case EndpointCatchupMatch_case_3
+        by contradiction
+      next
+        case EndpointCatchupMatch_case_4
+        by contradiction
+      next
+        case RevealResponderS_Y_case_1
+        by contradiction
+      next
+        case RevealResponderS_Y_case_2
+        by contradiction
+      next
+        case RevealResponderS_Y_case_3
+        by contradiction
+      next
+        case RevealResponderS_Y_case_4
+        by contradiction
+      qed
+    qed
+  qed
+next
+  case EstablishEndToEndKey_RespondCurrent
+  solve( EndpointShareLineageRecorded( A, B, 'KDH', association_id,
+                                       n,
+                                       end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                        key_core)),
+                                       lineage_status.6
+         ) @ #s.1 )
+    case EstablishEndToEndKey_RespondCurrent
+    solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id,
+                             n,
+                             end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                             <A, B, 'KDH', n,
+                              <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>, E_AB, E_BA, S_AB
+                             >,
+                             mac(confirmation_key(<
+                                                   end_to_end_key_share(ratchet_key(B,
+                                                                                    association_id,
+                                                                                    n, key_core)),
+                                                   S_AB>),
+                                 <'ConfirmB', E_AB, E_BA>)
+           ) @ #s )
+      case EstablishEndToEndKey_RespondCurrent
+      solve( ResponderSessionState( A, B, 'KDH', association_id, n,
+                                    end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                     key_core)),
+                                    S_AB,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    E_AB, ~E_BA, read_status
+             ) ▶₀ #b )
+        case EstablishEndToEndKey_RespondCurrent
+        solve( !KU( ~A ) @ #vk.4 )
+          case CreateEndpoint
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_1
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_2
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_3
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_4
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_5
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_6
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_7
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case EstablishEndToEndKey_Init_case_8
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_1
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_2
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_3
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        next
+          case RevealPendingS_Y_case_4
+          by solve( !ResponderShareDisclosed( E_AB1, E_BA1, A1, B1, 'KDH',
+                                              association_id1, n1,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core))
+                    ) ▶₀ #d )
+        qed
+      next
+        case RevealResponderS_Y
+        by contradiction
+      qed
+    qed
+  qed
+qed

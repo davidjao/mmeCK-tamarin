@@ -1,0 +1,211 @@
+rule RevealEndToEndKey:
+  [
+    RevealableEndToEndKey(role, A, B, 'KDH', association_id, n,
+                  context, kappa_end_to_end)
+  ]
+  --[
+    EndToEndKeyRevealed(role, A, B, 'KDH', association_id, n,
+                       context, kappa_end_to_end),
+    EndToEndKeyPublished(kappa_end_to_end)
+  ]->
+  [ Out(kappa_end_to_end) ]
+
+/* Permanent corruption flags */
+
+rule CorruptEndpoint:
+  [ !Endpoint(A), CanCorruptEndpoint(A) ]
+  --[ CorruptEndpoint(A) ]->
+  [ !EndpointCorrupted(A) ]
+
+rule CorruptKDH:
+  [ !KDH('KDH'), CanCorruptKDH('KDH') ]
+  --[ CorruptKDH('KDH') ]->
+  [ !KDHCorrupted('KDH') ]
+
+/* Reading states after corruption */
+
+/* Read the KDH's current state. */
+rule RevealKDHKeySecretState:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    static_mac_key = association_mac_key(B, association_id, static_mac_core)
+  in
+  [
+    !KDHCorrupted('KDH'),
+    KDHKeySecretState('KDH', B, association_id, n,
+          key_core, key_secret, static_mac_core, static_mac_key,
+          'not_read', lineage_status)
+  ]
+  --[
+    KDHKeySecretStateRevealed('KDH', B, association_id, n),
+    KDHKeySecretStateReadValue('KDH', B, association_id, n, key_secret),
+    AssociationMACKeyReleased('KDH', B, 'KDH', association_id,
+          static_mac_key)
+  ]->
+  [
+    KDHKeySecretState('KDH', B, association_id, n,
+          key_core, key_secret, static_mac_core, static_mac_key,
+          'read', 'compromised'),
+    !KDHAssociationRatchetRead(B, 'KDH', association_id),
+    !KDHRawKeyExposed(B, 'KDH', association_id, n, key_secret),
+    KDHRawKeyExposureFrontier(B, 'KDH', association_id, n, key_secret),
+    Out(<key_secret, static_mac_key>)
+  ]
+
+/* Read B's current state. */
+rule RevealEndpointKeySecretState:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    static_mac_key = association_mac_key(B, association_id, static_mac_core)
+  in
+  [
+    !EndpointCorrupted(B),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          key_core, key_secret, 'not_read', lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id, n,
+          static_mac_core, static_mac_key, 'idle')
+  ]
+  --[
+    EndpointKeySecretStateRevealed(B, 'KDH', association_id, n),
+    EndpointKeySecretStateReadValue(B, 'KDH', association_id, n, key_secret),
+    AssociationMACKeyReleased('Endpoint', B, 'KDH', association_id,
+          static_mac_key)
+  ]->
+  [
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          key_core, key_secret, 'read', 'compromised'),
+    EndpointKeySecretControlState(B, 'KDH', association_id, n,
+          static_mac_core, static_mac_key, 'idle'),
+    !EndpointAssociationRatchetRead(B, 'KDH', association_id),
+    !EndpointRawKeyExposed(B, 'KDH', association_id, n, key_secret),
+    EndpointRawKeyExposureFrontier(B, 'KDH', association_id, n, key_secret),
+    Out(<key_secret, static_mac_key>)
+  ]
+
+/* Read B's key secret during the D_Y catch-up loop */
+rule RevealEndpointCatchupState:
+  let
+    key_secret = ratchet_key(B, association_id, m, key_core)
+    static_mac_key = association_mac_key(B, association_id, static_mac_core)
+  in
+  [
+    !EndpointCorrupted(B),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          key_core, key_secret, 'not_read', lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id, m,
+          static_mac_core, static_mac_key,
+          <'catchup', E_AB, E_BA, A, n, S_AB, PreKeyData_Y,
+           catchup_phase>),
+    CatchupChainToken(E_BA, E_AB, A, B, association_id, n)
+  ]
+  --[
+    EndpointCatchupStateRevealed(B, 'KDH', association_id, n, m),
+    EndpointKeySecretStateReadValue(B, 'KDH', association_id, m, key_secret),
+    AssociationMACKeyReleased('Endpoint', B, 'KDH', association_id,
+          static_mac_key),
+    CatchupPreKeyCarried(E_BA, E_AB, A, B, association_id, n,
+          PreKeyData_Y)
+  ]->
+  [
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          key_core, key_secret, 'read', 'compromised'),
+    EndpointKeySecretControlState(B, 'KDH', association_id, m,
+          static_mac_core, static_mac_key,
+          <'catchup', E_AB, E_BA, A, n, S_AB, PreKeyData_Y,
+           catchup_phase>),
+    CatchupChainToken(E_BA, E_AB, A, B, association_id, n),
+    !EndpointAssociationRatchetRead(B, 'KDH', association_id),
+    !EndpointRawKeyExposed(B, 'KDH', association_id, m, key_secret),
+    EndpointRawKeyExposureFrontier(B, 'KDH', association_id, m, key_secret),
+    Out(<key_secret, static_mac_key>)
+  ]
+
+/* Read one (n, S_Y) entry from D_Y (without consuming its future protocol use). */
+rule RevealEndpointCachedShare:
+  [
+    !EndpointCorrupted(B),
+    EndpointCachedShare(B, 'KDH', association_id, n,
+          S_Y, 'not_read', lineage_status)
+  ]
+  --[
+    EndpointCachedShareRevealed(B, 'KDH', association_id, n, S_Y)
+  ]->
+  [
+    EndpointCachedShare(B, 'KDH', association_id, n,
+          S_Y, 'read', lineage_status),
+    !EndpointCachedShareDisclosed(B, 'KDH', association_id, n, S_Y),
+    Out(S_Y)
+  ]
+
+/* Read S_Y after GetPreKeyData returned it to A but before A starts the
+   endpoint-to-endpoint handshake. */
+rule RevealPendingS_Y:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    S_Y = end_to_end_key_share(key_secret)
+    PreKeyData_Y = <A, 'KDH', n, M>
+  in
+  [
+    !EndpointCorrupted(A),
+    PendingGetPreKeyData(A, B, 'KDH', association_id, n,
+             key_core, key_secret, S_Y, PreKeyData_Y, 'not_read')
+  ]
+  --[
+    PendingSYRevealed(A, B, 'KDH', association_id, n,
+                       S_Y, PreKeyData_Y),
+    PreKeyDataReleased(A, B, 'KDH', association_id, n,
+             PreKeyData_Y, M)
+  ]->
+  [
+    PendingGetPreKeyData(A, B, 'KDH', association_id, n,
+             key_core, key_secret, S_Y, PreKeyData_Y, 'read'),
+    !PendingShareDisclosed(A, B, 'KDH', association_id, n, S_Y),
+    Out(<S_Y, PreKeyData_Y>),
+    Out(PreKeyData_Y)
+  ]
+
+/* Read S_Y from A's initiator session before A verifies M_B. */
+rule RevealInitiatorS_Y:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    S_Y = end_to_end_key_share(key_secret)
+  in
+  [
+    !EndpointCorrupted(A),
+    InitiatorSessionState(E_AB, A, B, 'KDH', association_id, n,
+          key_core, key_secret, S_Y, S_AB, PreKeyData_Y, 'not_read')
+  ]
+  --[
+    InitiatorSYRevealed(E_AB, A, B, 'KDH', association_id, n,
+                     S_Y)
+  ]->
+  [
+    InitiatorSessionState(E_AB, A, B, 'KDH', association_id, n,
+          key_core, key_secret, S_Y, S_AB, PreKeyData_Y, 'read'),
+    !InitiatorShareDisclosed(E_AB, A, B, 'KDH', association_id, n,
+          S_Y),
+    Out(S_Y)
+  ]
+
+/* Read S_Y from B after M_B was sent but before B receives M_A. */
+rule RevealResponderS_Y:
+  let
+    context = <A, B, 'KDH', n, PreKeyData_Y,
+               E_AB, E_BA, S_AB>
+  in
+  [
+    !EndpointCorrupted(B),
+    ResponderSessionState(A, B, 'KDH', association_id, n,
+          S_Y, S_AB, PreKeyData_Y, E_AB, E_BA, 'not_read')
+  ]
+  --[
+    ResponderSYRevealed(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                     S_Y, context)
+  ]->
+  [
+    ResponderSessionState(A, B, 'KDH', association_id, n,
+          S_Y, S_AB, PreKeyData_Y, E_AB, E_BA, 'read'),
+    !ResponderShareDisclosed(E_AB, E_BA, A, B, 'KDH',
+          association_id, n, S_Y),
+    Out(S_Y)
+  ]

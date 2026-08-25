@@ -1,0 +1,2997 @@
+lemma constructed_key_has_publication
+  [reuse, use_induction, heuristic=I,
+   hide_lemma=kdh_raw_key_use_has_prior_read,
+   hide_lemma=endpoint_raw_key_use_has_prior_read]:
+  all-traces
+  "∀ S_Y S_AB #k.
+    (!KU( end_to_end_key(<S_Y, S_AB>) ) @ #k) ⇒
+    (∃ #p.
+      (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p) ∧
+      ((#p < #k) ∨ (#p = #k)))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( !KU( end_to_end_key(<S_Y, S_AB>) ) @ #k )
+    case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_1
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_2
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_3
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_4
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_5
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_6
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_7
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_01
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_02
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_03
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_04
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_05
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_06
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_07
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_08
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_09
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_10
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_11
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_12
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_13
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_14
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_15
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_16
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_17
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_18
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_19
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_20
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_21
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_22
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_23
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_24
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_25
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_26
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_27
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_28
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_29
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_30
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_31
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_32
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_33
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_34
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_35
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_36
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_37
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_38
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_39
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_40
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_41
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_42
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_43
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_44
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_45
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_46
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_47
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_48
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_49
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_50
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_51
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_52
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_53
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_54
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_55
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_56
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_57
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_58
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_59
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_60
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_61
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_62
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_63
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_64
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_65
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_66
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_67
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_68
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_69
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_70
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_71
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_72
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure_case_1
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure_case_2
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_1
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_2
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_3
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_4
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_5
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_6
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_1
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_2
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_3
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_4
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_5
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_6
+    by contradiction
+  next
+    case EstablishEndToEndKey_Init_case_1
+    solve( (last(#k))  ∥
+           (∃ #p.
+             (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p)
+            ∧
+             (¬(last(#p))) ∧ (((#p < #k) ∨ (#p = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #g )
+        case CreateEndpoint
+        solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+               ) ▶₁ #g )
+          case SetupAssociation
+          solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core.1,
+                                    ratchet_key(B, association_id.1, n, key_core.1), static_mac_core,
+                                    association_mac_key(B, association_id.1, static_mac_core), read_status.1,
+                                    lineage_status.1
+                 ) ▶₂ #vr.6 )
+            case GetPreKeyData
+            by solve( (#vr.5, 0) ~~> (#k, 0) )
+          next
+            case RevealKDHKeySecretState_case_1
+            by contradiction
+          next
+            case RevealKDHKeySecretState_case_2
+            by solve( (#vr.5, 0) ~~> (#k, 0) )
+          next
+            case SetupAssociation
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+        case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+        by contradiction
+      next
+        case RevealEndToEndKey
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_2
+    solve( (last(#k))  ∥
+           (∃ #p.
+             (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p)
+            ∧
+             (¬(last(#p))) ∧ (((#p < #k) ∨ (#p = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #c )
+        case CreateEndpoint
+        solve( CanCorruptEndpoint( ~A ) ▶₁ #c )
+          case CreateEndpoint
+          solve( !Endpoint( ~A ) ▶₀ #g )
+            case CreateEndpoint
+            solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                   ) ▶₁ #g )
+              case SetupAssociation
+              solve( !Endpoint( ~A ) ▶₀ #g.1 )
+                case CreateEndpoint
+                solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                       ) ▶₁ #g.1 )
+                  case SetupAssociation
+                  solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core.1,
+                                            ratchet_key(B, association_id.1, n, key_core.1), static_mac_core,
+                                            association_mac_key(B, association_id.1, static_mac_core),
+                                            read_status.2, lineage_status.2
+                         ) ▶₂ #vr.7 )
+                    case GetPreKeyData
+                    by solve( (#vr.5, 0) ~~> (#k, 0) )
+                  next
+                    case RevealKDHKeySecretState_case_1
+                    by contradiction
+                  next
+                    case RevealKDHKeySecretState_case_2
+                    by solve( (#vr.5, 0) ~~> (#k, 0) )
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+        case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+        by contradiction
+      next
+        case RevealEndToEndKey
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_3
+    solve( (last(#k))  ∥
+           (∃ #p.
+             (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p)
+            ∧
+             (¬(last(#p))) ∧ (((#p < #k) ∨ (#p = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #g )
+        case CreateEndpoint
+        solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+               ) ▶₁ #g )
+          case SetupAssociation
+          solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core.1,
+                                    ratchet_key(B, association_id.1, n, key_core.1), static_mac_core,
+                                    association_mac_key(B, association_id.1, static_mac_core), read_status.1,
+                                    lineage_status.1
+                 ) ▶₂ #vr.4 )
+            case GetPreKeyData
+            by solve( (#vr.3, 0) ~~> (#k, 0) )
+          next
+            case RevealKDHKeySecretState_case_1
+            by contradiction
+          next
+            case RevealKDHKeySecretState_case_2
+            by solve( (#vr.3, 0) ~~> (#k, 0) )
+          next
+            case SetupAssociation
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+        case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+        by contradiction
+      next
+        case RevealEndToEndKey
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_4
+    solve( (last(#k))  ∥
+           (∃ #p.
+             (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p)
+            ∧
+             (¬(last(#p))) ∧ (((#p < #k) ∨ (#p = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #c )
+        case CreateEndpoint
+        solve( CanCorruptEndpoint( ~A ) ▶₁ #c )
+          case CreateEndpoint
+          solve( !Endpoint( ~A ) ▶₀ #g )
+            case CreateEndpoint
+            solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                   ) ▶₁ #g )
+              case SetupAssociation
+              solve( !Endpoint( ~A ) ▶₀ #g.1 )
+                case CreateEndpoint
+                solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                       ) ▶₁ #g.1 )
+                  case SetupAssociation
+                  solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core.1,
+                                            ratchet_key(B, association_id.1, n, key_core.1), static_mac_core,
+                                            association_mac_key(B, association_id.1, static_mac_core),
+                                            read_status.2, lineage_status.2
+                         ) ▶₂ #vr.5 )
+                    case GetPreKeyData
+                    by solve( (#vr.3, 0) ~~> (#k, 0) )
+                  next
+                    case RevealKDHKeySecretState_case_1
+                    by contradiction
+                  next
+                    case RevealKDHKeySecretState_case_2
+                    by solve( (#vr.3, 0) ~~> (#k, 0) )
+                  next
+                    case SetupAssociation
+                    by contradiction
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+        case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+        by contradiction
+      next
+        case RevealEndToEndKey
+        by contradiction
+      qed
+    qed
+  next
+    case RevealEndToEndKey_case_01
+    by contradiction
+  next
+    case RevealEndToEndKey_case_02
+    by contradiction
+  next
+    case RevealEndToEndKey_case_03
+    by contradiction
+  next
+    case RevealEndToEndKey_case_04
+    by contradiction
+  next
+    case RevealEndToEndKey_case_05
+    by contradiction
+  next
+    case RevealEndToEndKey_case_06
+    by contradiction
+  next
+    case RevealEndToEndKey_case_07
+    by contradiction
+  next
+    case RevealEndToEndKey_case_08
+    by contradiction
+  next
+    case RevealEndToEndKey_case_09
+    by contradiction
+  next
+    case RevealEndToEndKey_case_10
+    by contradiction
+  next
+    case RevealEndToEndKey_case_11
+    by contradiction
+  next
+    case RevealEndToEndKey_case_12
+    by contradiction
+  next
+    case RevealEndToEndKey_case_13
+    by contradiction
+  next
+    case RevealEndToEndKey_case_14
+    by contradiction
+  next
+    case RevealEndToEndKey_case_15
+    by contradiction
+  next
+    case RevealEndToEndKey_case_16
+    by contradiction
+  next
+    case RevealEndToEndKey_case_17
+    by contradiction
+  next
+    case RevealPendingS_Y_case_1
+    solve( (last(#k))  ∥
+           (∃ #p.
+             (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p)
+            ∧
+             (¬(last(#p))) ∧ (((#p < #k) ∨ (#p = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #c )
+        case CreateEndpoint
+        solve( CanCorruptEndpoint( ~A ) ▶₁ #c )
+          case CreateEndpoint
+          solve( !Endpoint( ~A ) ▶₀ #g )
+            case CreateEndpoint
+            solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                   ) ▶₁ #g )
+              case SetupAssociation
+              solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core.1,
+                                        ratchet_key(B, association_id.1, n, key_core.1), static_mac_core,
+                                        association_mac_key(B, association_id.1, static_mac_core),
+                                        read_status.1, lineage_status.1
+                     ) ▶₂ #vr.5 )
+                case GetPreKeyData
+                by solve( (#vr.4, 0) ~~> (#k, 0) )
+              next
+                case RevealKDHKeySecretState_case_1
+                by contradiction
+              next
+                case RevealKDHKeySecretState_case_2
+                by solve( (#vr.4, 0) ~~> (#k, 0) )
+              next
+                case SetupAssociation
+                by contradiction
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+        case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+        by contradiction
+      next
+        case RevealEndToEndKey
+        by contradiction
+      qed
+    qed
+  next
+    case RevealPendingS_Y_case_2
+    solve( (last(#k))  ∥
+           (∃ #p.
+             (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p)
+            ∧
+             (¬(last(#p))) ∧ (((#p < #k) ∨ (#p = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #c )
+        case CreateEndpoint
+        solve( CanCorruptEndpoint( ~A ) ▶₁ #c )
+          case CreateEndpoint
+          solve( !Endpoint( ~A ) ▶₀ #g )
+            case CreateEndpoint
+            solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                   ) ▶₁ #g )
+              case SetupAssociation
+              solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core.1,
+                                        ratchet_key(B, association_id.1, n, key_core.1), static_mac_core,
+                                        association_mac_key(B, association_id.1, static_mac_core),
+                                        read_status.1, lineage_status.1
+                     ) ▶₂ #vr.4 )
+                case GetPreKeyData
+                by solve( (#vr.3, 0) ~~> (#k, 0) )
+              next
+                case RevealKDHKeySecretState_case_1
+                by contradiction
+              next
+                case RevealKDHKeySecretState_case_2
+                by solve( (#vr.3, 0) ~~> (#k, 0) )
+              next
+                case SetupAssociation
+                by contradiction
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+        case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHLineage
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+        by contradiction
+      next
+        case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+        by contradiction
+      next
+        case RevealEndToEndKey
+        by contradiction
+      qed
+    qed
+  qed
+qed
+
+lemma known_key_has_prior_publication [reuse, heuristic=I]:
+  all-traces
+  "∀ S_Y S_AB #k.
+    (K( end_to_end_key(<S_Y, S_AB>) ) @ #k) ⇒
+    (∃ #p.
+      (EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p) ∧ (#p < #k))"
+simplify
+solve( !KU( end_to_end_key(<S_Y, S_AB>) ) @ #vk )
+  case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_1
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_2
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_3
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_4
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_5
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_6
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage_case_7
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_01
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_02
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_03
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_04
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_05
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_06
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_07
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_08
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_09
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_10
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_11
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_12
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_13
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_14
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_15
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_16
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_17
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_18
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_19
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_20
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_21
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_22
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_23
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_24
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_25
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_26
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_27
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_28
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_29
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_30
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_31
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_32
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_33
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_34
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_35
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_36
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_37
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_38
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_39
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_40
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_41
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_42
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_43
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_44
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_45
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_46
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_47
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_48
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_49
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_50
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_51
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_52
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_53
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_54
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_55
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_56
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_57
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_58
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_59
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_60
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_61
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_62
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_63
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_64
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_65
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_66
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_67
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_68
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_69
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_70
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_71
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure_case_72
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure_case_1
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure_case_2
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHLineage
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_1
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_2
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_3
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_4
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_5
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure_case_6
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_1
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_2
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_3
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_4
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_5
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure_case_6
+  by contradiction
+next
+  case EstablishEndToEndKey_Init_case_1
+  solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+    case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+    by contradiction
+  next
+    case RevealEndToEndKey
+    by contradiction
+  qed
+next
+  case EstablishEndToEndKey_Init_case_2
+  solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+    case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+    by contradiction
+  next
+    case RevealEndToEndKey
+    by contradiction
+  qed
+next
+  case EstablishEndToEndKey_Init_case_3
+  solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+    case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+    by contradiction
+  next
+    case RevealEndToEndKey
+    by contradiction
+  qed
+next
+  case EstablishEndToEndKey_Init_case_4
+  solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+    case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+    by contradiction
+  next
+    case RevealEndToEndKey
+    by contradiction
+  qed
+next
+  case RevealEndToEndKey_case_01
+  by contradiction
+next
+  case RevealEndToEndKey_case_02
+  by contradiction
+next
+  case RevealEndToEndKey_case_03
+  by contradiction
+next
+  case RevealEndToEndKey_case_04
+  by contradiction
+next
+  case RevealEndToEndKey_case_05
+  by contradiction
+next
+  case RevealEndToEndKey_case_06
+  by contradiction
+next
+  case RevealEndToEndKey_case_07
+  by contradiction
+next
+  case RevealEndToEndKey_case_08
+  by contradiction
+next
+  case RevealEndToEndKey_case_09
+  by contradiction
+next
+  case RevealEndToEndKey_case_10
+  by contradiction
+next
+  case RevealEndToEndKey_case_11
+  by contradiction
+next
+  case RevealEndToEndKey_case_12
+  by contradiction
+next
+  case RevealEndToEndKey_case_13
+  by contradiction
+next
+  case RevealEndToEndKey_case_14
+  by contradiction
+next
+  case RevealEndToEndKey_case_15
+  by contradiction
+next
+  case RevealEndToEndKey_case_16
+  by contradiction
+next
+  case RevealEndToEndKey_case_17
+  by contradiction
+next
+  case RevealPendingS_Y_case_1
+  solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+    case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+    by contradiction
+  next
+    case RevealEndToEndKey
+    by contradiction
+  qed
+next
+  case RevealPendingS_Y_case_2
+  solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+    case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHLineage
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+    by contradiction
+  next
+    case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+    by contradiction
+  next
+    case RevealEndToEndKey
+    by contradiction
+  qed
+qed
+
+lemma cached_reveal_matches_issued_share [reuse, heuristic=I]:
+  "All A B B0 association_id association_id0 n n0 key_core PreKeyData_Y
+       #g #r.
+       GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             PreKeyData_Y) @ #g
+     & EndpointCachedShareRevealed(B0, 'KDH', association_id0, n0,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core))) @ #r
+     ==> B0 = B
+       & association_id0 = association_id
+       & n0 = n"
+simplify
+by contradiction
+
+lemma cache_reveal_precedes_responder_send [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y context M_B #r #s.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+             S_Y) @ #r
+     & ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y, context, M_B) @ #s
+     ==> #r < #s"
+simplify
+solve( ResponderSentM_B( E_AB.4, E_BA.4, A.6, B, 'KDH', association_id,
+                         n, end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                         context, M_B
+       ) @ #s.2 )
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+qed
+
+lemma kdh_derived_key_has_leaked_share [reuse, sources, heuristic=I]:
+  "All A B association_id n S_Y S_AB #d.
+       AdversaryDerivedEndToEndKeyFromKDHLineage(
+             A, B, association_id, n, S_Y, S_AB) @ #d
+     ==> Ex #g.
+           KDHShareLineageRecorded(A, B, 'KDH', association_id, n,
+                 S_Y, 'compromised') @ #g
+         & #g < #d"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#d))  ∥
+         (∃ #g.
+           (KDHShareLineageRecorded( A, B, 'KDH', association_id, n, S_Y,
+                                     'compromised'
+            ) @ #g)
+          ∧
+           (¬(last(#g))) ∧ (#g < #d)) )
+    case case_1
+    solve( !KDHShareLineage( A, B, 'KDH', association_id, n, S_Y,
+                             'compromised'
+           ) ▶₀ #d )
+      case GetPreKeyData
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma endpoint_derived_key_has_leaked_share [reuse, sources, heuristic=I]:
+  "All A B association_id n S_Y S_AB #d.
+       AdversaryDerivedEndToEndKeyFromEndpointLineage(
+             A, B, association_id, n, S_Y, S_AB) @ #d
+     ==> Ex #s.
+           EndpointShareLineageRecorded(A, B, 'KDH', association_id, n,
+                 S_Y, 'compromised') @ #s
+         & #s < #d"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#d))  ∥
+         (∃ #s.
+           (EndpointShareLineageRecorded( A, B, 'KDH', association_id, n, S_Y,
+                                          'compromised'
+            ) @ #s)
+          ∧
+           (¬(last(#s))) ∧ (#s < #d)) )
+    case case_1
+    solve( !EndpointShareLineage( A, B, 'KDH', association_id, n, S_Y,
+                                  'compromised'
+           ) ▶₀ #d )
+      case EndpointCatchupMatch_case_1
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_2
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_3
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_4
+      by contradiction
+    next
+      case EstablishEndToEndKey_RespondCached_case_1
+      by contradiction
+    next
+      case EstablishEndToEndKey_RespondCached_case_2
+      by contradiction
+    next
+      case EstablishEndToEndKey_RespondCurrent
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma derived_key_from_pending_has_reveal [reuse, sources, heuristic=I]:
+  "All A B association_id n S_Y S_AB #d.
+       AdversaryDerivedEndToEndKeyFromPendingDisclosure(
+             A, B, association_id, n, S_Y, S_AB) @ #d
+     ==> Ex PreKeyData_Y #r.
+           PendingSYRevealed(A, B, 'KDH', association_id, n,
+                 S_Y, PreKeyData_Y) @ #r
+         & #r < #d"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#d))  ∥
+         (∃ PreKeyData_Y #r.
+           (PendingSYRevealed( A, B, 'KDH', association_id, n, S_Y, PreKeyData_Y
+            ) @ #r)
+          ∧
+           (¬(last(#r))) ∧ (#r < #d)) )
+    case case_1
+    solve( !PendingShareDisclosed( A, B, 'KDH', association_id, n, S_Y
+           ) ▶₀ #d )
+      case RevealPendingS_Y
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma derived_key_from_initiator_has_reveal [reuse, sources, heuristic=I]:
+  "All E_AB A B association_id n S_Y S_AB #d.
+       AdversaryDerivedEndToEndKeyFromInitiatorDisclosure(
+             E_AB, A, B, association_id, n, S_Y, S_AB) @ #d
+     ==> Ex #r.
+           InitiatorSYRevealed(E_AB, A, B, 'KDH', association_id, n,
+                 S_Y) @ #r
+         & #r < #d"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#d))  ∥
+         (∃ #r.
+           (InitiatorSYRevealed( E_AB, A, B, 'KDH', association_id, n, S_Y ) @ #r)
+          ∧
+           (¬(last(#r))) ∧ (#r < #d)) )
+    case case_1
+    solve( !InitiatorShareDisclosed( E_AB, A, B, 'KDH', association_id, n,
+                                     S_Y
+           ) ▶₀ #d )
+      case RevealInitiatorS_Y_case_1
+      by contradiction
+    next
+      case RevealInitiatorS_Y_case_2
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma derived_key_from_responder_has_reveal [reuse, sources, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB #d.
+       AdversaryDerivedEndToEndKeyFromResponderDisclosure(
+             E_AB, E_BA, A, B, association_id, n, S_Y, S_AB) @ #d
+     ==> Ex context #r.
+           ResponderSYRevealed(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n, S_Y, context) @ #r
+         & #r < #d"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#d))  ∥
+         (∃ context #r.
+           (ResponderSYRevealed( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                                 context
+            ) @ #r)
+          ∧
+           (¬(last(#r))) ∧ (#r < #d)) )
+    case case_1
+    solve( !ResponderShareDisclosed( E_AB, E_BA, A, B, 'KDH', association_id,
+                                     n, S_Y
+           ) ▶₀ #d )
+      case RevealResponderS_Y_case_1
+      by contradiction
+    next
+      case RevealResponderS_Y_case_2
+      by contradiction
+    next
+      case RevealResponderS_Y_case_3
+      by contradiction
+    next
+      case RevealResponderS_Y_case_4
+      by contradiction
+    next
+      case RevealResponderS_Y_case_5
+      by contradiction
+    next
+      case RevealResponderS_Y_case_6
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma derived_key_from_cache_has_reveal [reuse, sources, heuristic=I]:
+  "All B association_id n S_Y S_AB #d.
+       AdversaryDerivedEndToEndKeyFromCachedDisclosure(
+             B, association_id, n, S_Y, S_AB) @ #d
+     ==> Ex #r.
+           EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+                 S_Y) @ #r
+         & #r < #d"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#d))  ∥
+         (∃ #r.
+           (EndpointCachedShareRevealed( B, 'KDH', association_id, n, S_Y ) @ #r)
+          ∧
+           (¬(last(#r))) ∧ (#r < #d)) )
+    case case_1
+    solve( !EndpointCachedShareDisclosed( B, 'KDH', association_id, n, S_Y
+           ) ▶₀ #d )
+      case RevealEndpointCachedShare
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma kdh_value_read_has_corruption [reuse, heuristic=I]:
+  "All B association_id n key_secret #r.
+       KDHKeySecretStateReadValue('KDH', B, association_id, n,
+             key_secret) @ #r
+     ==> Ex #c. CorruptKDH('KDH') @ #c & #c < #r"
+simplify
+solve( !KDHCorrupted( 'KDH' ) ▶₀ #r )
+  case CorruptKDH
+  by contradiction
+qed
+
+lemma cached_share_reveal_needs_corruption [reuse, sources, heuristic=I]:
+  "All B association_id n S_Y #r.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+             S_Y) @ #r
+     ==> Ex #c. CorruptEndpoint(B) @ #c & #c < #r"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#r))  ∥
+         (∃ #c. (CorruptEndpoint( B ) @ #c) ∧ (¬(last(#c))) ∧ (#c < #r)) )
+    case case_1
+    solve( !EndpointCorrupted( B ) ▶₀ #r )
+      case CorruptEndpoint
+      by contradiction
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma key_publication_has_cause [reuse, heuristic=I]:
+  "All S_Y S_AB #p.
+       EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)) @ #p
+     ==> (Ex role A B association_id n context.
+           EndToEndKeyRevealed(role, A, B, 'KDH', association_id, n,
+                 context, end_to_end_key(<S_Y, S_AB>)) @ #p)
+       | (Ex A B association_id n.
+           AdversaryDerivedEndToEndKeyFromKDHLineage(
+                 A, B, association_id, n, S_Y, S_AB) @ #p)
+       | (Ex A B association_id n.
+           AdversaryDerivedEndToEndKeyFromEndpointLineage(
+                 A, B, association_id, n, S_Y, S_AB) @ #p)
+       | (Ex A B association_id n.
+           AdversaryDerivedEndToEndKeyFromPendingDisclosure(
+                 A, B, association_id, n, S_Y, S_AB) @ #p)
+       | (Ex E_AB A B association_id n.
+           AdversaryDerivedEndToEndKeyFromInitiatorDisclosure(
+                 E_AB, A, B, association_id, n, S_Y, S_AB) @ #p)
+       | (Ex E_AB E_BA A B association_id n.
+           AdversaryDerivedEndToEndKeyFromResponderDisclosure(
+                 E_AB, E_BA, A, B, association_id, n, S_Y, S_AB) @ #p)
+       | (Ex B association_id n.
+           AdversaryDerivedEndToEndKeyFromCachedDisclosure(
+                 B, association_id, n, S_Y, S_AB) @ #p)
+       | (Ex B association_id n key_secret.
+           S_Y = end_to_end_key_share(key_secret)
+         & AdversaryDerivedEndToEndKeyFromKDHRawExposure(
+                 B, association_id, n, key_secret, S_AB) @ #p)
+       | (Ex B association_id n key_secret.
+           S_Y = end_to_end_key_share(key_secret)
+         & AdversaryDerivedEndToEndKeyFromEndpointRawExposure(
+                 B, association_id, n, key_secret, S_AB) @ #p)"
+simplify
+solve( EndToEndKeyPublished( end_to_end_key(<S_Y, S_AB>) ) @ #p )
+  case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHLineage
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+  by contradiction
+next
+  case RevealEndToEndKey
+  by contradiction
+qed
+
+lemma compromised_kdh_share_has_read [reuse, use_induction, heuristic=I]:
+  "All B association_id n key_secret S_Y #g.
+       KDHKeySecretUsed('KDH', B, association_id, n,
+             key_secret, S_Y, 'compromised') @ #g
+     ==> Ex m leaked_key #r.
+           KDHKeySecretStateReadValue('KDH', B, association_id, m,
+                 leaked_key) @ #r
+         & #r < #g"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (last(#g))  ∥
+         (∃ m leaked_key #r.
+           (KDHKeySecretStateReadValue( 'KDH', B, association_id, m, leaked_key
+            ) @ #r)
+          ∧
+           (¬(last(#r))) ∧ (#r < #g)) )
+    case case_1
+    solve( !Endpoint( A ) ▶₀ #g )
+      case CreateEndpoint
+      solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+             ) ▶₁ #g )
+        case SetupAssociation
+        solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                  ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                  association_mac_key(B, association_id.1, static_mac_core), read_status,
+                                  'compromised'
+               ) ▶₂ #g )
+          case GetPreKeyData
+          by contradiction
+        next
+          case RevealKDHKeySecretState_case_1
+          by contradiction
+        next
+          case RevealKDHKeySecretState_case_2
+          by contradiction
+        qed
+      qed
+    qed
+  next
+    case case_2
+    by contradiction
+  qed
+qed
+
+lemma compromised_endpoint_share_has_read [reuse, use_induction, heuristic=I]:
+  "All B association_id n key_secret S_Y #s.
+       EndpointKeySecretUsed(B, 'KDH', association_id, n,
+             key_secret, S_Y, 'compromised') @ #s
+     ==> Ex m leaked_key #r.
+           EndpointKeySecretStateReadValue(B, 'KDH', association_id, m,
+                 leaked_key) @ #r
+         & #r < #s"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret,
+                                S_Y, 'compromised'
+         ) @ #s )
+    case EndpointCatchupCacheStep
+    solve( (last(#s))  ∥
+           (∃ m leaked_key #r.
+             (EndpointKeySecretStateReadValue( B, 'KDH', association_id, m, leaked_key
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (#r < #s)) )
+      case case_1
+      solve( EndpointRatchetPosition( association_id, B, 'KDH', n ) ▶₀ #s )
+        case EndpointCatchupCacheStep
+        solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                          roll_secret(ratchet_key(B, association_id, m, key_core)),
+                                          ratchet_key(B, association_id, next_key_secret_counter(m),
+                                                      roll_secret(ratchet_key(B, association_id, m,
+                                                                              key_core))),
+                                          read_status, 'compromised'
+               ) ▶₁ #s )
+          case EndpointCatchupCacheStep
+          by contradiction
+        next
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_1
+        solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                          roll_secret(ratchet_key(B, association_id,
+                                                                  next_key_secret_counter(m),
+                                                                  roll_secret(ratchet_key(B,
+                                                                                          association_id,
+                                                                                          m,
+                                                                                          key_core)))),
+                                          ratchet_key(B, association_id,
+                                                      next_key_secret_counter(next_key_secret_counter(m)),
+                                                      roll_secret(ratchet_key(B, association_id,
+                                                                              next_key_secret_counter(m),
+                                                                              roll_secret(ratchet_key(B,
+                                                                                                      association_id,
+                                                                                                      m,
+                                                                                                      key_core))))),
+                                          read_status, 'compromised'
+               ) ▶₁ #s )
+          case EndpointCatchupMatch
+          by contradiction
+        next
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        qed
+      next
+        case EndpointCatchupMatch_case_2
+        by contradiction
+      next
+        case EndpointCatchupMatch_case_3
+        by contradiction
+      next
+        case EndpointCatchupMatch_case_4
+        by contradiction
+      next
+        case EstablishEndToEndKey_RespondCurrent
+        solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                          roll_secret(ratchet_key(B, association_id, n, key_core)),
+                                          ratchet_key(B, association_id, next_key_secret_counter(n),
+                                                      roll_secret(ratchet_key(B, association_id, n,
+                                                                              key_core))),
+                                          read_status, 'compromised'
+               ) ▶₁ #s )
+          case EstablishEndToEndKey_RespondCurrent
+          by contradiction
+        next
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        qed
+      next
+        case SetupAssociation
+        solve( EndpointKeySecretRawState( ~A, 'KDH', ~association_id, key_core,
+                                          ratchet_key(~A, ~association_id, 'c0', key_core), read_status,
+                                          'compromised'
+               ) ▶₁ #s )
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        qed
+      qed
+    next
+      case case_2
+      by contradiction
+    qed
+  next
+    case EndpointCatchupMatch
+    solve( (last(#s))  ∥
+           (∃ m leaked_key #r.
+             (EndpointKeySecretStateReadValue( B, 'KDH', association_id, m, leaked_key
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (#r < #s)) )
+      case case_1
+      solve( EndpointKeySecretControlState( B, 'KDH', association_id,
+                                            next_key_secret_counter(previous),
+                                            static_mac_core.2, static_mac_key.1,
+                                            <'catchup', E_AB, ~E_BA, A,
+                                             next_key_secret_counter(previous), S_AB.1,
+                                             <A, 'KDH', next_key_secret_counter(previous),
+                                              mac(association_mac_key(B, association_id,
+                                                                      static_mac_core.1),
+                                                  <A, 'KDH',
+                                                   next_key_secret_counter(previous)>)>,
+                                             'stepped'>
+             ) ▶₂ #s )
+        case EndpointCatchupCacheStep
+        solve( CatchupChainToken( ~E_BA, E_AB, A, B, association_id,
+                                  next_key_secret_counter(previous)
+               ) ▶₃ #s )
+          case EndpointCatchupCacheStep
+          solve( EndpointRatchetPosition( association_id, B, 'KDH',
+                                          next_key_secret_counter(previous)
+                 ) ▶₀ #s )
+            case EndpointCatchupCacheStep
+            solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                              roll_secret(ratchet_key(B, association_id, previous,
+                                                                      key_core)),
+                                              ratchet_key(B, association_id,
+                                                          next_key_secret_counter(previous),
+                                                          roll_secret(ratchet_key(B, association_id,
+                                                                                  previous, key_core))),
+                                              read_status.1, 'compromised'
+                   ) ▶₁ #s )
+              case EndpointCatchupCacheStep
+              by contradiction
+            next
+              case RevealEndpointCatchupState
+              by contradiction
+            next
+              case RevealEndpointKeySecretState
+              by contradiction
+            qed
+          qed
+        next
+          case EstablishEndToEndKey_RespondCatchup
+          by contradiction
+        next
+          case RevealEndpointCatchupState
+          by contradiction
+        qed
+      next
+        case RevealEndpointCatchupState
+        by contradiction
+      qed
+    next
+      case case_2
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( (last(#s))  ∥
+           (∃ m leaked_key #r.
+             (EndpointKeySecretStateReadValue( B, 'KDH', association_id, m, leaked_key
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (#r < #s)) )
+      case case_1
+      solve( !Endpoint( A ) ▶₄ #s )
+        case CreateEndpoint
+        solve( EndpointRatchetPosition( association_id, B, 'KDH', n ) ▶₅ #s )
+          case EndpointCatchupCacheStep
+          solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                            roll_secret(ratchet_key(B, association_id, m, key_core)),
+                                            ratchet_key(B, association_id, next_key_secret_counter(m),
+                                                        roll_secret(ratchet_key(B, association_id, m,
+                                                                                key_core))),
+                                            read_status, 'compromised'
+                 ) ▶₆ #s )
+            case EndpointCatchupCacheStep
+            by contradiction
+          next
+            case RevealEndpointCatchupState
+            by contradiction
+          next
+            case RevealEndpointKeySecretState
+            by contradiction
+          qed
+        next
+          case EndpointCatchupMatch_case_1
+          solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                            roll_secret(ratchet_key(B, association_id,
+                                                                    next_key_secret_counter(m),
+                                                                    roll_secret(ratchet_key(B,
+                                                                                            association_id,
+                                                                                            m,
+                                                                                            key_core)))),
+                                            ratchet_key(B, association_id,
+                                                        next_key_secret_counter(next_key_secret_counter(m)),
+                                                        roll_secret(ratchet_key(B, association_id,
+                                                                                next_key_secret_counter(m),
+                                                                                roll_secret(ratchet_key(B,
+                                                                                                        association_id,
+                                                                                                        m,
+                                                                                                        key_core))))),
+                                            read_status, 'compromised'
+                 ) ▶₆ #s )
+            case EndpointCatchupMatch
+            by contradiction
+          next
+            case RevealEndpointCatchupState
+            by contradiction
+          next
+            case RevealEndpointKeySecretState
+            by contradiction
+          qed
+        next
+          case EndpointCatchupMatch_case_2
+          by contradiction
+        next
+          case EndpointCatchupMatch_case_3
+          by contradiction
+        next
+          case EndpointCatchupMatch_case_4
+          by contradiction
+        next
+          case EstablishEndToEndKey_RespondCurrent
+          solve( EndpointKeySecretRawState( B, 'KDH', association_id,
+                                            roll_secret(ratchet_key(B, association_id, n, key_core)),
+                                            ratchet_key(B, association_id, next_key_secret_counter(n),
+                                                        roll_secret(ratchet_key(B, association_id, n,
+                                                                                key_core))),
+                                            read_status, 'compromised'
+                 ) ▶₆ #s )
+            case EstablishEndToEndKey_RespondCurrent
+            by contradiction
+          next
+            case RevealEndpointCatchupState
+            by contradiction
+          next
+            case RevealEndpointKeySecretState
+            by contradiction
+          qed
+        next
+          case SetupAssociation
+          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                            ratchet_key(~A.1, ~association_id, 'c0', key_core), read_status,
+                                            'compromised'
+                 ) ▶₆ #s )
+            case RevealEndpointCatchupState
+            by contradiction
+          next
+            case RevealEndpointKeySecretState
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case case_2
+      by contradiction
+    qed
+  qed
+qed
+
+lemma kdh_share_leak_requires_corruption [reuse, heuristic=I]:
+  "All A B association_id n S_Y #g.
+       KDHShareLineageRecorded(A, B, 'KDH', association_id, n,
+             S_Y, 'compromised') @ #g
+     ==> Ex #c. CorruptKDH('KDH') @ #c & #c < #g"
+simplify
+by contradiction
+
+lemma endpoint_share_leak_requires_corruption
+  [reuse, heuristic=I]:
+  "All A B association_id n S_Y #s.
+       EndpointShareLineageRecorded(A, B, 'KDH', association_id, n,
+             S_Y, 'compromised') @ #s
+     ==> Ex #c. CorruptEndpoint(B) @ #c & #c < #s"
+simplify
+solve( EndpointShareLineageRecorded( A, B, 'KDH', association_id, n, S_Y,
+                                     'compromised'
+       ) @ #s )
+  case EndpointCatchupMatch
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+qed
+
+lemma cached_reveal_precedes_responder_accept
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #r #b.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+             S_Y) @ #r
+     & ResponderAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y,
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             end_to_end_key(<S_Y, S_AB>)) @ #b
+     ==> Ex #c #s.
+           CorruptEndpoint(B) @ #c
+         & #c < #r
+         & ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+               S_Y,
+               <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+               mac(confirmation_key(<S_Y, S_AB>),
+                   <'ConfirmB', E_AB, E_BA>)) @ #s
+         & #r < #s
+         & #s < #b"
+simplify
+by contradiction
+
+lemma published_key_has_bad_event [reuse, heuristic=I]:
+  all-traces
+  "∀ B association_id n key_core S_AB #p.
+    (EndToEndKeyPublished( end_to_end_key(<
+                                           end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                           S_AB>)
+     ) @ #p) ⇒
+    (((((((((∃ role A0 B0 association_id0 n0 context0.
+              EndToEndKeyRevealed( role, A0, B0, 'KDH', association_id0, n0, context0,
+                                   end_to_end_key(<
+                                                   end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                                    key_core)),
+                                                   S_AB>)
+              ) @ #p) ∨
+            (∃ A0 #c #g.
+              (((CorruptKDH( 'KDH' ) @ #c) ∧
+                (KDHShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                          end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                          'compromised'
+                 ) @ #g)) ∧
+               (#c < #g)) ∧
+              (#g < #p))) ∨
+           (∃ A0 #c #s.
+             (((CorruptEndpoint( B ) @ #c) ∧
+               (EndpointShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core)),
+                                              'compromised'
+                ) @ #s)) ∧
+              (#c < #s)) ∧
+             (#s < #p))) ∨
+          (∃ A0 PreKeyData_Y0 #c #r.
+            (((CorruptEndpoint( A0 ) @ #c) ∧
+              (PendingSYRevealed( A0, B, 'KDH', association_id, n,
+                                  end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                  PreKeyData_Y0
+               ) @ #r)) ∧
+             (#c < #r)) ∧
+            (#r < #p))) ∨
+         (∃ E0 A0 #c #r.
+           (((CorruptEndpoint( A0 ) @ #c) ∧
+             (InitiatorSYRevealed( E0, A0, B, 'KDH', association_id, n,
+                                   end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+              ) @ #r)) ∧
+            (#c < #r)) ∧
+           (#r < #p))) ∨
+        (∃ E0 E1 A0 context0 #c #r.
+          (((CorruptEndpoint( B ) @ #c) ∧
+            (ResponderSYRevealed( E0, E1, A0, B, 'KDH', association_id, n,
+                                  end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                  context0
+             ) @ #r)) ∧
+           (#c < #r)) ∧
+          (#r < #p))) ∨
+       (∃ #c #r.
+         (((CorruptEndpoint( B ) @ #c) ∧
+           (EndpointCachedShareRevealed( B, 'KDH', association_id, n,
+                                         end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+            ) @ #r)) ∧
+          (#c < #r)) ∧
+         (#r < #p))) ∨
+      (∃ B0 association_id0 n0.
+        AdversaryDerivedEndToEndKeyFromRawExposure( 'KDH', B0, association_id0,
+                                                    n0, ratchet_key(B, association_id, n, key_core), S_AB
+        ) @ #p)) ∨
+     (∃ B0 association_id0 n0.
+       AdversaryDerivedEndToEndKeyFromRawExposure( 'Endpoint', B0,
+                                                   association_id0, n0,
+                                                   ratchet_key(B, association_id, n, key_core), S_AB
+       ) @ #p))"
+simplify
+solve( EndToEndKeyPublished( end_to_end_key(<
+                                             end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                              key_core)),
+                                             S_AB>)
+       ) @ #p )
+  case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage
+  solve( (∃ role A B.2 association_id.2 n.2 context.
+           (EndToEndKeyRevealed( role, A, B.2, 'KDH', association_id.2, n.2,
+                                 context,
+                                 end_to_end_key(<
+                                                 end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1,
+                                                                                  key_core)),
+                                                 S_AB>)
+            ) @ #p))  ∥
+         (∃ A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromKDHLineage( A, B.2, association_id.2,
+                                                       n.2,
+                                                       end_to_end_key_share(ratchet_key(B.1, association_id.1,
+                                                                                        n.1, key_core)),
+                                                       S_AB
+            ) @ #p))  ∥
+         (∃ A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromEndpointLineage( A, B.2,
+                                                            association_id.2, n.2,
+                                                            end_to_end_key_share(ratchet_key(B.1,
+                                                                                             association_id.1,
+                                                                                             n.1, key_core)),
+                                                            S_AB
+            ) @ #p))  ∥
+         (∃ A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromPendingDisclosure( A, B.2,
+                                                              association_id.2, n.2,
+                                                              end_to_end_key_share(ratchet_key(B.1,
+                                                                                               association_id.1,
+                                                                                               n.1,
+                                                                                               key_core)),
+                                                              S_AB
+            ) @ #p))  ∥
+         (∃ E_AB A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromInitiatorDisclosure( E_AB, A, B.2,
+                                                                association_id.2, n.2,
+                                                                end_to_end_key_share(ratchet_key(B.1,
+                                                                                                 association_id.1,
+                                                                                                 n.1,
+                                                                                                 key_core)),
+                                                                S_AB
+            ) @ #p))  ∥
+         (∃ E_AB E_BA A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromResponderDisclosure( E_AB, E_BA, A, B.2,
+                                                                association_id.2, n.2,
+                                                                end_to_end_key_share(ratchet_key(B.1,
+                                                                                                 association_id.1,
+                                                                                                 n.1,
+                                                                                                 key_core)),
+                                                                S_AB
+            ) @ #p))  ∥
+         (∃ B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromCachedDisclosure( B.2, association_id.2,
+                                                             n.2,
+                                                             end_to_end_key_share(ratchet_key(B.1,
+                                                                                              association_id.1,
+                                                                                              n.1, key_core)),
+                                                             S_AB
+            ) @ #p))  ∥
+         (∃ B.2 association_id.2 n.2 key_secret.
+           (end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1,
+                                             key_core)) =
+            end_to_end_key_share(key_secret)) ∧
+           (AdversaryDerivedEndToEndKeyFromKDHRawExposure( B.2, association_id.2,
+                                                           n.2, key_secret, S_AB
+            ) @ #p))  ∥
+         (∃ B.2 association_id.2 n.2 key_secret.
+           (end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1,
+                                             key_core)) =
+            end_to_end_key_share(key_secret)) ∧
+           (AdversaryDerivedEndToEndKeyFromEndpointRawExposure( B.2,
+                                                                association_id.2, n.2, key_secret, S_AB
+            ) @ #p)) )
+    case case_3
+    solve( !EndpointShareLineage( A, B, 'KDH', association_id, n,
+                                  end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1, key_core)),
+                                  'compromised'
+           ) ▶₀ #p )
+      case EndpointCatchupMatch_case_1
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_2
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_3
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_4
+      by contradiction
+    next
+      case EstablishEndToEndKey_RespondCached_case_1
+      by contradiction
+    next
+      case EstablishEndToEndKey_RespondCached_case_2
+      by contradiction
+    next
+      case EstablishEndToEndKey_RespondCurrent
+      by contradiction
+    qed
+  qed
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHLineage
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+  solve( (∃ role A B.2 association_id.2 n.2 context.
+           (EndToEndKeyRevealed( role, A, B.2, 'KDH', association_id.2, n.2,
+                                 context,
+                                 end_to_end_key(<
+                                                 end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1,
+                                                                                  key_core)),
+                                                 S_AB>)
+            ) @ #p))  ∥
+         (∃ A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromKDHLineage( A, B.2, association_id.2,
+                                                       n.2,
+                                                       end_to_end_key_share(ratchet_key(B.1, association_id.1,
+                                                                                        n.1, key_core)),
+                                                       S_AB
+            ) @ #p))  ∥
+         (∃ A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromEndpointLineage( A, B.2,
+                                                            association_id.2, n.2,
+                                                            end_to_end_key_share(ratchet_key(B.1,
+                                                                                             association_id.1,
+                                                                                             n.1, key_core)),
+                                                            S_AB
+            ) @ #p))  ∥
+         (∃ A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromPendingDisclosure( A, B.2,
+                                                              association_id.2, n.2,
+                                                              end_to_end_key_share(ratchet_key(B.1,
+                                                                                               association_id.1,
+                                                                                               n.1,
+                                                                                               key_core)),
+                                                              S_AB
+            ) @ #p))  ∥
+         (∃ E_AB A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromInitiatorDisclosure( E_AB, A, B.2,
+                                                                association_id.2, n.2,
+                                                                end_to_end_key_share(ratchet_key(B.1,
+                                                                                                 association_id.1,
+                                                                                                 n.1,
+                                                                                                 key_core)),
+                                                                S_AB
+            ) @ #p))  ∥
+         (∃ E_AB E_BA A B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromResponderDisclosure( E_AB, E_BA, A, B.2,
+                                                                association_id.2, n.2,
+                                                                end_to_end_key_share(ratchet_key(B.1,
+                                                                                                 association_id.1,
+                                                                                                 n.1,
+                                                                                                 key_core)),
+                                                                S_AB
+            ) @ #p))  ∥
+         (∃ B.2 association_id.2 n.2.
+           (AdversaryDerivedEndToEndKeyFromCachedDisclosure( B.2, association_id.2,
+                                                             n.2,
+                                                             end_to_end_key_share(ratchet_key(B.1,
+                                                                                              association_id.1,
+                                                                                              n.1, key_core)),
+                                                             S_AB
+            ) @ #p))  ∥
+         (∃ B.2 association_id.2 n.2 key_secret.
+           (end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1,
+                                             key_core)) =
+            end_to_end_key_share(key_secret)) ∧
+           (AdversaryDerivedEndToEndKeyFromKDHRawExposure( B.2, association_id.2,
+                                                           n.2, key_secret, S_AB
+            ) @ #p))  ∥
+         (∃ B.2 association_id.2 n.2 key_secret.
+           (end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1,
+                                             key_core)) =
+            end_to_end_key_share(key_secret)) ∧
+           (AdversaryDerivedEndToEndKeyFromEndpointRawExposure( B.2,
+                                                                association_id.2, n.2, key_secret, S_AB
+            ) @ #p)) )
+    case case_6
+    solve( !ResponderShareDisclosed( E_AB, E_BA, A, B, 'KDH', association_id,
+                                     n,
+                                     end_to_end_key_share(ratchet_key(B.1, association_id.1, n.1, key_core))
+           ) ▶₀ #p )
+      case RevealResponderS_Y_case_1
+      by contradiction
+    next
+      case RevealResponderS_Y_case_2
+      by contradiction
+    next
+      case RevealResponderS_Y_case_3
+      by contradiction
+    next
+      case RevealResponderS_Y_case_4
+      by contradiction
+    next
+      case RevealResponderS_Y_case_5
+      by contradiction
+    next
+      case RevealResponderS_Y_case_6
+      by contradiction
+    qed
+  qed
+next
+  case RevealEndToEndKey
+  by contradiction
+qed
+
+lemma known_key_has_bad_event [reuse, heuristic=I]:
+  all-traces
+  "∀ B association_id n key_core S_AB #k.
+    (K( end_to_end_key(<
+                        end_to_end_key_share(ratchet_key(B, association_id, n, key_core)), S_AB>)
+     ) @ #k) ⇒
+    (((((((((∃ role A0 B0 association_id0 n0 context0 #r.
+              (EndToEndKeyRevealed( role, A0, B0, 'KDH', association_id0, n0, context0,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                                     key_core)),
+                                                    S_AB>)
+               ) @ #r) ∧
+              (#r < #k)) ∨
+            (∃ A0 #c #g.
+              (((CorruptKDH( 'KDH' ) @ #c) ∧
+                (KDHShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                          end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                          'compromised'
+                 ) @ #g)) ∧
+               (#c < #g)) ∧
+              (#g < #k))) ∨
+           (∃ A0 #c #s.
+             (((CorruptEndpoint( B ) @ #c) ∧
+               (EndpointShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                              end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                               key_core)),
+                                              'compromised'
+                ) @ #s)) ∧
+              (#c < #s)) ∧
+             (#s < #k))) ∨
+          (∃ A0 PreKeyData_Y0 #c #r.
+            (((CorruptEndpoint( A0 ) @ #c) ∧
+              (PendingSYRevealed( A0, B, 'KDH', association_id, n,
+                                  end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                  PreKeyData_Y0
+               ) @ #r)) ∧
+             (#c < #r)) ∧
+            (#r < #k))) ∨
+         (∃ E0 A0 #c #r.
+           (((CorruptEndpoint( A0 ) @ #c) ∧
+             (InitiatorSYRevealed( E0, A0, B, 'KDH', association_id, n,
+                                   end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+              ) @ #r)) ∧
+            (#c < #r)) ∧
+           (#r < #k))) ∨
+        (∃ E0 E1 A0 context0 #c #r.
+          (((CorruptEndpoint( B ) @ #c) ∧
+            (ResponderSYRevealed( E0, E1, A0, B, 'KDH', association_id, n,
+                                  end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                  context0
+             ) @ #r)) ∧
+           (#c < #r)) ∧
+          (#r < #k))) ∨
+       (∃ #c #r.
+         (((CorruptEndpoint( B ) @ #c) ∧
+           (EndpointCachedShareRevealed( B, 'KDH', association_id, n,
+                                         end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+            ) @ #r)) ∧
+          (#c < #r)) ∧
+         (#r < #k))) ∨
+      (∃ B0 association_id0 n0 #p.
+        (AdversaryDerivedEndToEndKeyFromRawExposure(
+              'KDH', B0, association_id0, n0,
+              ratchet_key(B, association_id, n, key_core), S_AB) @ #p) ∧
+        (#p < #k)) ∨
+     (∃ B0 association_id0 n0 #p.
+       (AdversaryDerivedEndToEndKeyFromRawExposure(
+             'Endpoint', B0, association_id0, n0,
+             ratchet_key(B, association_id, n, key_core), S_AB) @ #p) ∧
+       (#p < #k))))"
+simplify
+solve( EndToEndKeyPublished( end_to_end_key(<
+                                             end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                              key_core)),
+                                             S_AB>)
+       ) @ #p )
+  case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointLineage
+  solve( (∃ role A0 B0 association_id0 n0 context0.
+           (EndToEndKeyRevealed( role, A0, B0, 'KDH', association_id0, n0, context0,
+                                 end_to_end_key(<
+                                                 end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                                  key_core)),
+                                                 S_AB>)
+            ) @ #p))  ∥
+         (∃ A0 #c #g.
+           (CorruptKDH( 'KDH' ) @ #c) ∧
+           (KDHShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                     end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                     'compromised'
+            ) @ #g)
+          ∧
+           (#c < #g) ∧ (#g < #p))  ∥
+         (∃ A0 #c #s.
+           (CorruptEndpoint( B ) @ #c) ∧
+           (EndpointShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                          end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                          'compromised'
+            ) @ #s)
+          ∧
+           (#c < #s) ∧ (#s < #p))  ∥
+         (∃ A0 PreKeyData_Y0 #c #r.
+           (CorruptEndpoint( A0 ) @ #c) ∧
+           (PendingSYRevealed( A0, B, 'KDH', association_id, n,
+                               end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                               PreKeyData_Y0
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ E0 A0 #c #r.
+           (CorruptEndpoint( A0 ) @ #c) ∧
+           (InitiatorSYRevealed( E0, A0, B, 'KDH', association_id, n,
+                                 end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ E0 E1 A0 context0 #c #r.
+           (CorruptEndpoint( B ) @ #c) ∧
+           (ResponderSYRevealed( E0, E1, A0, B, 'KDH', association_id, n,
+                                 end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                 context0
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ #c #r.
+           (CorruptEndpoint( B ) @ #c) ∧
+           (EndpointCachedShareRevealed( B, 'KDH', association_id, n,
+                                         end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ B0 association_id0 n0.
+           (AdversaryDerivedEndToEndKeyFromRawExposure(
+                 'KDH', B0, association_id0, n0,
+                 ratchet_key(B, association_id, n, key_core), S_AB) @ #p))  ∥
+         (∃ B0 association_id0 n0.
+           (AdversaryDerivedEndToEndKeyFromRawExposure(
+                 'Endpoint', B0, association_id0, n0,
+                 ratchet_key(B, association_id, n, key_core), S_AB) @ #p)) )
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  next
+    case case_4
+    by contradiction
+  next
+    case case_5
+    by contradiction
+  next
+    case case_6
+    by contradiction
+  next
+    case case_7
+    by contradiction
+  next
+    case case_8
+    by contradiction
+  next
+    case case_9
+    by contradiction
+  qed
+next
+  case AdversaryDeriveEndToEndKeyFromEndpointRawExposure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromInitiatorDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHLineage
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromKDHRawExposure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromPendingDisclosure
+  by contradiction
+next
+  case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+  solve( (∃ role A0 B0 association_id0 n0 context0.
+           (EndToEndKeyRevealed( role, A0, B0, 'KDH', association_id0, n0, context0,
+                                 end_to_end_key(<
+                                                 end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                                  key_core)),
+                                                 S_AB>)
+            ) @ #p))  ∥
+         (∃ A0 #c #g.
+           (CorruptKDH( 'KDH' ) @ #c) ∧
+           (KDHShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                     end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                     'compromised'
+            ) @ #g)
+          ∧
+           (#c < #g) ∧ (#g < #p))  ∥
+         (∃ A0 #c #s.
+           (CorruptEndpoint( B ) @ #c) ∧
+           (EndpointShareLineageRecorded( A0, B, 'KDH', association_id, n,
+                                          end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                          'compromised'
+            ) @ #s)
+          ∧
+           (#c < #s) ∧ (#s < #p))  ∥
+         (∃ A0 PreKeyData_Y0 #c #r.
+           (CorruptEndpoint( A0 ) @ #c) ∧
+           (PendingSYRevealed( A0, B, 'KDH', association_id, n,
+                               end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                               PreKeyData_Y0
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ E0 A0 #c #r.
+           (CorruptEndpoint( A0 ) @ #c) ∧
+           (InitiatorSYRevealed( E0, A0, B, 'KDH', association_id, n,
+                                 end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ E0 E1 A0 context0 #c #r.
+           (CorruptEndpoint( B ) @ #c) ∧
+           (ResponderSYRevealed( E0, E1, A0, B, 'KDH', association_id, n,
+                                 end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                 context0
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ #c #r.
+           (CorruptEndpoint( B ) @ #c) ∧
+           (EndpointCachedShareRevealed( B, 'KDH', association_id, n,
+                                         end_to_end_key_share(ratchet_key(B, association_id, n, key_core))
+            ) @ #r)
+          ∧
+           (#c < #r) ∧ (#r < #p))  ∥
+         (∃ B0 association_id0 n0.
+           (AdversaryDerivedEndToEndKeyFromRawExposure(
+                 'KDH', B0, association_id0, n0,
+                 ratchet_key(B, association_id, n, key_core), S_AB) @ #p))  ∥
+         (∃ B0 association_id0 n0.
+           (AdversaryDerivedEndToEndKeyFromRawExposure(
+                 'Endpoint', B0, association_id0, n0,
+                 ratchet_key(B, association_id, n, key_core), S_AB) @ #p)) )
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  next
+    case case_4
+    by contradiction
+  next
+    case case_5
+    by contradiction
+  next
+    case case_6
+    by contradiction
+  next
+    case case_7
+    by contradiction
+  next
+    case case_8
+    by contradiction
+  next
+    case case_9
+    by contradiction
+  qed
+next
+  case RevealEndToEndKey
+  by contradiction
+qed
+
+lemma cached_share_key_leak_reachable
+  [hide_lemma=endpoint_ratchet_roll_at_most_once,
+   hide_lemma=endpoint_ratchet_roll_time_unique,
+   hide_lemma=cache_creation_cannot_repeat_later,
+   hide_lemma=cache_creation_time_unique,
+   hide_lemma=catchup_finish_at_most_once,
+   hide_lemma=catchup_completion_unique_for_e_ba,
+   hide_lemma=cache_use_cannot_repeat_later,
+   hide_lemma=cache_use_time_unique,
+   hide_lemma=cache_reveal_cannot_repeat_later,
+   hide_lemma=cache_reveal_time_unique,
+   hide_lemma=cache_use_has_prior_creation,
+   hide_lemma=cache_reveal_has_creation_and_corruption,
+   hide_lemma=cache_use_prevents_later_reveal,
+   hide_lemma=cache_reveal_precedes_use,
+   hide_lemma=cache_reveal_use_same_share,
+   hide_lemma=initiator_start_has_prekey,
+   hide_lemma=initiator_accept_has_start,
+   hide_lemma=initiator_accept_has_prekey,
+   hide_lemma=responder_accept_has_send,
+   hide_lemma=cache_creation_records_endpoint_use,
+   hide_lemma=cache_use_follows_endpoint_share_use,
+   hide_lemma=endpoint_next_use_has_prior_roll,
+   hide_lemma=endpoint_consecutive_shares_match,
+   hide_lemma=kdh_endpoint_same_counter_same_share,
+   hide_lemma=initiator_accept_has_kdh_key_use,
+   hide_lemma=responder_accept_has_endpoint_key_use,
+   hide_lemma=initiator_sent_m_a_has_accept,
+   hide_lemma=catchup_state_revealed_once,
+   hide_lemma=catchup_step_has_start_and_prekey,
+   hide_lemma=catchup_finish_has_final_step,
+   hide_lemma=catchup_finish_has_start_and_prekey,
+   hide_lemma=catchup_prekey_is_unchanged,
+   hide_lemma=known_prekey_mac_has_release_or_mac_key_leak,
+   hide_lemma=catchup_prekey_matches_start,
+   hide_lemma=responder_send_has_checked_prekey,
+   hide_lemma=prekey_release_follows_get_prekey_data,
+   hide_lemma=released_mac_key_requires_corruption,
+   hide_lemma=checked_prekey_has_release_or_mac_key_leak,
+   hide_lemma=responder_prekey_issued_or_mac_key_leak,
+   hide_lemma=m_b_from_responder_or_known_share,
+   hide_lemma=m_a_from_initiator_or_known_share,
+   hide_lemma=known_share_has_reveal_or_read,
+   hide_lemma=known_kdh_share_has_state_read,
+   hide_lemma=known_endpoint_share_has_state_read,
+   hide_lemma=kdh_raw_key_use_has_prior_read,
+   hide_lemma=endpoint_raw_key_use_has_prior_read,
+   hide_lemma=kdh_raw_key_reveal_has_prior_read,
+   hide_lemma=endpoint_raw_key_reveal_has_prior_read,
+   hide_lemma=issued_share_fields_unique,
+   hide_lemma=endpoint_key_read_requires_corruption,
+   hide_lemma=pending_reveal_needs_corruption,
+   hide_lemma=initiator_share_reveal_needs_corruption,
+   hide_lemma=responder_share_reveal_needs_corruption,
+   hide_lemma=pending_reveal_has_prekey,
+   hide_lemma=initiator_share_reveal_has_prekey,
+   hide_lemma=issued_pending_share_fields_match,
+   hide_lemma=issued_initiator_share_fields_match,
+   hide_lemma=issued_kdh_use_needs_corruption,
+   hide_lemma=issued_endpoint_use_needs_corruption,
+   hide_lemma=issued_pending_reveal_needs_corruption,
+   hide_lemma=issued_initiator_reveal_needs_corruption,
+   hide_lemma=issued_responder_reveal_needs_corruption,
+   hide_lemma=issued_cache_reveal_needs_corruption,
+   hide_lemma=known_issued_share_requires_corruption,
+   hide_lemma=responder_send_has_session_fields,
+   hide_lemma=issuance_records_kdh_share,
+   hide_lemma=responder_send_has_endpoint_share,
+   hide_lemma=same_counter_shares_match,
+   hide_lemma=m_b_prekey_matches_or_corrupt,
+   hide_lemma=responder_share_fixes_owner_counter,
+   hide_lemma=responder_share_issued_or_corrupt,
+   hide_lemma=m_b_matches_issuance_or_corrupt,
+   hide_lemma=initiator_noninjective_agreement,
+   hide_lemma=responder_send_unique_for_e_ba,
+   hide_lemma=m_a_has_matching_prekey,
+   hide_lemma=m_a_share_matches_issuance,
+   hide_lemma=responder_prekey_matches_or_corrupt,
+   hide_lemma=m_a_matches_issuance_or_corrupt,
+   hide_lemma=constructed_key_has_publication,
+   hide_lemma=known_key_has_prior_publication,
+   hide_lemma=cached_reveal_matches_issued_share,
+   hide_lemma=cache_reveal_precedes_responder_send,
+   hide_lemma=kdh_derived_key_has_leaked_share,
+   hide_lemma=endpoint_derived_key_has_leaked_share,
+   hide_lemma=derived_key_from_pending_has_reveal,
+   hide_lemma=derived_key_from_initiator_has_reveal,
+   hide_lemma=derived_key_from_responder_has_reveal,
+   hide_lemma=derived_key_from_cache_has_reveal,
+   hide_lemma=kdh_value_read_has_corruption,
+   hide_lemma=cached_share_reveal_needs_corruption,
+   hide_lemma=key_publication_has_cause,
+   hide_lemma=compromised_kdh_share_has_read,
+   hide_lemma=compromised_endpoint_share_has_read,
+   hide_lemma=kdh_share_leak_requires_corruption,
+   hide_lemma=endpoint_share_leak_requires_corruption,
+   hide_lemma=cached_reveal_precedes_responder_accept,
+   hide_lemma=published_key_has_bad_event,
+   hide_lemma=known_key_has_bad_event]:
+  exists-trace
+  "Ex E_AB E_BA A B association_id S_Y S_AB PreKeyData_Y lineage
+      #g #c #r #s #a #b #p #k.
+       EndpointCachedShareCreated(B, 'KDH', association_id, 'c0',
+             S_Y, lineage) @ #g
+     & CorruptEndpoint(B) @ #c
+     & EndpointCachedShareRevealed(B, 'KDH', association_id, 'c0',
+             S_Y) @ #r
+     & EndpointCachedShareUsed(B, 'KDH', association_id, 'c0',
+             S_Y, lineage) @ #s
+     & ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, 'c0',
+             S_Y,
+             <A, B, 'KDH', 'c0', PreKeyData_Y, E_AB, E_BA, S_AB>,
+             mac(confirmation_key(<S_Y, S_AB>),
+                 <'ConfirmB', E_AB, E_BA>)) @ #s
+     & InitiatorAccepted(E_AB, E_BA, A, B, 'KDH', association_id, 'c0',
+             S_Y,
+             <A, B, 'KDH', 'c0', PreKeyData_Y, E_AB, E_BA, S_AB>,
+             end_to_end_key(<S_Y, S_AB>)) @ #a
+     & ResponderAccepted(E_AB, E_BA, A, B, 'KDH', association_id, 'c0',
+             S_Y,
+             <A, B, 'KDH', 'c0', PreKeyData_Y, E_AB, E_BA, S_AB>,
+             end_to_end_key(<S_Y, S_AB>)) @ #b
+     & AdversaryDerivedEndToEndKeyFromCachedDisclosure(
+             B, association_id, 'c0', S_Y, S_AB) @ #p
+     & EndToEndKeyPublished(end_to_end_key(<S_Y, S_AB>)) @ #p
+     & K(end_to_end_key(<S_Y, S_AB>)) @ #k
+     & #g < #c & #c < #r & #r < #s & #s < #a
+     & #a < #b & #b < #p & #p < #k
+     & not (Ex #x. CorruptKDH('KDH') @ #x)"
+simplify
+solve( EndToEndKeyPublished( end_to_end_key(<
+                                             end_to_end_key_share(ratchet_key(B, association_id,
+                                                                              'c0', key_core)),
+                                             S_AB.2>)
+       ) @ #p )
+  case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+  solve( !EndpointCachedShareDisclosed( B, 'KDH', association_id,
+                                        'c0',
+                                        end_to_end_key_share(ratchet_key(B, association_id, 'c0',
+                                                                         key_core))
+         ) ▶₀ #p )
+    case RevealEndpointCachedShare
+    solve( ResponderSentM_B( E_AB, E_BA, A, ~A.1, 'KDH',
+                             association_id, 'c0',
+                             end_to_end_key_share(ratchet_key(~A.1, association_id, 'c0',
+                                                              key_core)),
+                             <A, ~A.1, 'KDH', 'c0', PreKeyData_Y, E_AB, E_BA, S_AB>,
+                             mac(confirmation_key(<
+                                                   end_to_end_key_share(ratchet_key(~A.1,
+                                                                                    association_id,
+                                                                                    'c0',
+                                                                                    key_core)),
+                                                   S_AB>),
+                                 <'ConfirmB', E_AB, E_BA>)
+           ) @ #s )
+      case EstablishEndToEndKey_RespondCached
+      solve( InitiatorSessionState( E_AB, A, ~A.1, 'KDH', association_id,
+                                    'c0', key_core,
+                                    ratchet_key(~A.1, association_id, 'c0', key_core),
+                                    end_to_end_key_share(ratchet_key(~A.1, association_id, 'c0',
+                                                                     key_core)),
+                                    S_AB,
+                                    <A, 'KDH', 'c0',
+                                     mac(association_mac_key(~A.1, association_id, static_mac_core),
+                                         <A, 'KDH', 'c0'>)
+                                    >,
+                                    read_status
+             ) ▶₀ #a )
+        case EstablishEndToEndKey_Init_case_1
+        solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id,
+                                      'c0',
+                                      end_to_end_key_share(ratchet_key(~A.1, association_id, 'c0',
+                                                                       key_core)),
+                                      $S_AB,
+                                      <~A, 'KDH', 'c0',
+                                       mac(association_mac_key(~A.1, association_id,
+                                                               static_mac_core),
+                                           <~A, 'KDH', 'c0'>)
+                                      >,
+                                      ~E_AB, ~E_BA, read_status
+               ) ▶₀ #b )
+          case EstablishEndToEndKey_RespondCached
+          solve( EndpointRatchetPosition( association_id, ~A.1, 'KDH', 'c0'
+                 ) ▶₀ #g )
+            case SetupAssociation
+            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id,
+                                              key_core,
+                                              ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                              read_status, lineage
+                   ) ▶₁ #g )
+              case SetupAssociation
+              solve( CatchupChainToken( E_BA.1, E_AB.1, A.2, ~A.1,
+                                        ~association_id, n
+                     ) ▶₃ #g )
+                case EstablishEndToEndKey_RespondCatchup
+                solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id,
+                                                      'c0', static_mac_core.1, static_mac_key,
+                                                      <'catchup', E_AB.1, ~E_BA.1, ~A.2, n, S_AB.1,
+                                                       PreKeyData_Y, catchup_phase>
+                       ) ▶₂ #g )
+                  case EstablishEndToEndKey_RespondCatchup
+                  solve( EndpointCachedShare( ~A.1, 'KDH', ~association_id, 'c0',
+                                              end_to_end_key_share(ratchet_key(~A.1,
+                                                                               ~association_id,
+                                                                               'c0',
+                                                                               key_secret_root(~key_secret_0))),
+                                              'not_read', lineage_status
+                         ) ▶₁ #r )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id,
+                                                          m, static_mac_core,
+                                                          association_mac_key(~A.1, ~association_id,
+                                                                              static_mac_core),
+                                                          'idle'
+                           ) ▶₆ #s )
+                      case EndpointCatchupMatch_case_1
+                      solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH',
+                                                      next_key_secret_counter(m)
+                             ) ▶₀ #vr.10 )
+                        case EndpointCatchupCacheStep
+                        solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id,
+                                                          key_core,
+                                                          ratchet_key(~A.1, ~association_id,
+                                                                      next_key_secret_counter(m),
+                                                                      key_core),
+                                                          read_status.1, lineage_status.1
+                               ) ▶₁ #vr.10 )
+                          case EndpointCatchupCacheStep
+                          solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', m
+                                 ) ▶₀ #vr.11 )
+                            case SetupAssociation
+                            solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', m
+                                   ) ▶₀ #vr.11 )
+                              case SetupAssociation
+                              solve( !KU( next_key_secret_counter('c0') ) @ #vk.19 )
+                                case c_next_key_secret_counter
+                                solve( !Endpoint( ~A.1 ) ▶₀ #c )
+                                  case CreateEndpoint
+                                  solve( CanCorruptEndpoint( ~A.1 ) ▶₁ #c )
+                                    case CreateEndpoint
+                                    solve( !KU( ~A.2 ) @ #vk.19 )
+                                      case CreateEndpoint
+                                      solve( !KU( ~A ) @ #vk.8 )
+                                        case CreateEndpoint
+                                        solve( !KU( mac(association_mac_key(~A.1, ~association_id,
+                                                                            static_mac_core),
+                                                        <~A, 'KDH', 'c0'>)
+                                               ) @ #vk.13 )
+                                          case EstablishEndToEndKey_Init_case_3
+                                          solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                                    'c0', key_core,
+                                                                    ratchet_key(~A.1,
+                                                                                ~association_id,
+                                                                                'c0', key_core),
+                                                                    static_mac_core,
+                                                                    association_mac_key(~A.1,
+                                                                                        ~association_id,
+                                                                                        static_mac_core),
+                                                                    read_status.1, lineage_status.1
+                                                 ) ▶₂ #vr.16 )
+                                            case SetupAssociation
+                                            solve( !KU( mac(association_mac_key(~A.1,
+                                                                                ~association_id,
+                                                                                ~static_mac_key),
+                                                            <~A.2, 'KDH',
+                                                             next_key_secret_counter('c0')>)
+                                                   ) @ #vk.20 )
+                                              case EstablishEndToEndKey_Init_case_3
+                                              solve( KDHKeySecretState( 'KDH', ~A.1,
+                                                                        ~association_id,
+                                                                        next_key_secret_counter('c0'),
+                                                                        key_core,
+                                                                        ratchet_key(~A.1,
+                                                                                    ~association_id,
+                                                                                    next_key_secret_counter('c0'),
+                                                                                    key_core),
+                                                                        ~static_mac_key,
+                                                                        association_mac_key(~A.1,
+                                                                                            ~association_id,
+                                                                                            ~static_mac_key),
+                                                                        read_status.1,
+                                                                        lineage_status.1
+                                                     ) ▶₂ #vr.24 )
+                                                case GetPreKeyData
+                                                solve( KDHKeySecretState( 'KDH', ~A.1,
+                                                                          ~association_id, 'c0',
+                                                                          key_core,
+                                                                          ratchet_key(~A.1,
+                                                                                      ~association_id,
+                                                                                      'c0',
+                                                                                      key_core),
+                                                                          ~static_mac_key,
+                                                                          association_mac_key(~A.1,
+                                                                                              ~association_id,
+                                                                                              ~static_mac_key),
+                                                                          read_status.1,
+                                                                          lineage_status.1
+                                                       ) ▶₂ #vr.26 )
+                                                  case SetupAssociation
+                                                  solve( EndpointKeySecretControlState( ~A.1, 'KDH',
+                                                                                        ~association_id,
+                                                                                        'c0',
+                                                                                        ~static_mac_key,
+                                                                                        association_mac_key(~A.1,
+                                                                                                            ~association_id,
+                                                                                                            ~static_mac_key),
+                                                                                        'idle'
+                                                         ) ▶₅ #vr.7 )
+                                                    case SetupAssociation
+                                                    solve( KDHKeySecretState( 'KDH', ~A.1,
+                                                                              ~association_id, 'c0',
+                                                                              key_secret_root(~key_secret_0),
+                                                                              ratchet_key(~A.1,
+                                                                                          ~association_id,
+                                                                                          'c0',
+                                                                                          key_secret_root(~key_secret_0)),
+                                                                              ~static_mac_key,
+                                                                              association_mac_key(~A.1,
+                                                                                                  ~association_id,
+                                                                                                  ~static_mac_key),
+                                                                              read_status,
+                                                                              lineage_status
+                                                           ) ▶₂ #vr.2 )
+                                                      case SetupAssociation
+                                                      solve( !KU( end_to_end_key(<
+                                                                                  end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                   ~association_id,
+                                                                                                                   'c0',
+                                                                                                                   key_secret_root(~key_secret_0))),
+                                                                                  $S_AB>)
+                                                             ) @ #vk.18 )
+                                                        case AdversaryDeriveEndToEndKeyFromCachedDisclosure
+                                                        solve( !KU( ~E_BA ) @ #vk.16 )
+                                                          case EstablishEndToEndKey_RespondCached
+                                                          solve( !KU( ~E_AB ) @ #vk.13 )
+                                                            case EstablishEndToEndKey_Init_case_1
+                                                            solve( !KU( mac(confirmation_key(<
+                                                                                              end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                               ~association_id,
+                                                                                                                               'c0',
+                                                                                                                               key_secret_root(~key_secret_0))),
+                                                                                              $S_AB
+                                                                                             >),
+                                                                            <'ConfirmB', ~E_AB,
+                                                                             ~E_BA>)
+                                                                   ) @ #vk.17 )
+                                                              case EstablishEndToEndKey_RespondCached
+                                                              solve( !KU( mac(confirmation_key(<
+                                                                                                end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                                 ~association_id,
+                                                                                                                                 'c0',
+                                                                                                                                 key_secret_root(~key_secret_0))),
+                                                                                                $S_AB
+                                                                                               >),
+                                                                              <'ConfirmA', ~E_AB,
+                                                                               ~E_BA>)
+                                                                     ) @ #vk.18 )
+                                                                case EstablishEndToEndKey_ConfirmB
+                                                                SOLVED
+                                                              qed
+                                                            qed
+                                                          qed
+                                                        qed
+                                                      qed
+                                                    qed
+                                                  qed
+                                                qed
+                                              qed
+                                            qed
+                                          qed
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed

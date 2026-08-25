@@ -1,0 +1,213 @@
+tactic: cache_lifecycle
+presort: C
+prio:
+    regex "contradiction" | regex "IH"
+prio:
+    regex "last\(" | regex "#.*<.*#"
+prio:
+    regex "EndpointCachedShareUsed"
+prio:
+    regex "EndpointCachedShareCreated" | regex "EndpointCachedShareRevealed"
+prio:
+    regex "EndpointCachedShare"
+deprio:
+    regex "EndpointKeySecretRawState"
+deprio:
+    regex "EndpointKeySecretControlState"
+deprio:
+    regex "ResponderSessionState"
+deprio:
+    regex "InitiatorSessionState"
+deprio:
+    regex "PendingGetPreKeyData"
+deprio:
+    regex "!KU"
+
+lemma cache_use_cannot_repeat_later
+  [reuse, use_induction, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y1 S_Y2 lineage1 lineage2 #i #j.
+       EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y1, lineage1) @ #i
+     & EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y2, lineage2) @ #j
+     & #i < #j
+     ==> F"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( EndpointCachedShare( B, 'KDH', association_id, n,
+                              S_Y2, cache_read_status.1, lineage2
+         ) ▶₅ #j )
+    case EndpointCatchupCacheStep
+    solve( EndpointCachedShare( B, 'KDH', association_id, n,
+                                S_Y1, cache_read_status, lineage1
+           ) ▶₅ #i )
+      case EndpointCatchupCacheStep
+      by contradiction
+    qed
+  next
+    case RevealEndpointCachedShare
+    solve( EndpointCachedShare( ~A.1, 'KDH', association_id, n,
+                                S_Y1, cache_read_status, lineage1
+           ) ▶₅ #i )
+      case RevealEndpointCachedShare
+      by contradiction
+    qed
+  qed
+qed
+
+lemma cache_use_time_unique
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y1 S_Y2 lineage1 lineage2 #i #j.
+       EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y1, lineage1) @ #i
+     & EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y2, lineage2) @ #j
+     ==> #i = #j"
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  by contradiction
+next
+  case case_2
+  by contradiction
+qed
+
+lemma cache_reveal_cannot_repeat_later
+  [reuse, use_induction, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y1 S_Y2 #i #j.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y1) @ #i
+     & EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y2) @ #j
+     & #i < #j
+     ==> F"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( EndpointCachedShare( B, 'KDH', association_id, n,
+                              S_Y2, 'not_read', lineage_status.1
+         ) ▶₁ #j )
+    case EndpointCatchupCacheStep
+    solve( EndpointCachedShare( B, 'KDH', association_id, n,
+                                S_Y1, 'not_read', lineage_status
+           ) ▶₁ #i )
+      case EndpointCatchupCacheStep
+      by contradiction
+    qed
+  qed
+qed
+
+lemma cache_reveal_time_unique
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y1 S_Y2 #i #j.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y1) @ #i
+     & EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y2) @ #j
+     ==> #i = #j"
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  by contradiction
+next
+  case case_2
+  by contradiction
+qed
+
+lemma cache_use_has_prior_creation
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y lineage #u.
+       EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y, lineage) @ #u
+     ==> Ex #g.
+           EndpointCachedShareCreated(B, 'KDH', association_id, n,
+               S_Y, lineage) @ #g
+         & #g < #u"
+simplify
+solve( EndpointCachedShare( B, 'KDH', association_id, n, S_Y,
+                            cache_read_status, lineage
+       ) ▶₅ #u )
+  case EndpointCatchupCacheStep
+  by contradiction
+next
+  case RevealEndpointCachedShare
+  by contradiction
+qed
+
+lemma cache_reveal_has_creation_and_corruption
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y #r.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y) @ #r
+     ==> Ex lineage #g #c.
+           EndpointCachedShareCreated(B, 'KDH', association_id, n,
+               S_Y, lineage) @ #g
+         & CorruptEndpoint(B) @ #c
+         & #g < #r
+         & #c < #r"
+simplify
+solve( EndpointCachedShare( B, 'KDH', association_id, n, S_Y, 'not_read',
+                            lineage_status
+       ) ▶₁ #r )
+  case EndpointCatchupCacheStep
+  solve( !EndpointCorrupted( B ) ▶₀ #r )
+    case CorruptEndpoint
+    by contradiction
+  qed
+qed
+
+lemma cache_use_prevents_later_reveal
+  [reuse, use_induction, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y_u S_Y_r lineage #u #r.
+       EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y_u, lineage) @ #u
+     & EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y_r) @ #r
+     & #u < #r
+     ==> F"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( EndpointCachedShare( B, 'KDH', association_id, n,
+                              end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                              'not_read', lineage_status
+         ) ▶₁ #r )
+    case EndpointCatchupCacheStep
+    solve( EndpointCachedShare( B, 'KDH', association_id, n,
+                                end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                cache_read_status, lineage
+           ) ▶₅ #u )
+      case RevealEndpointCachedShare
+      by contradiction
+    qed
+  qed
+qed
+
+lemma cache_reveal_precedes_use
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y_r S_Y_u lineage #r #u.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y_r) @ #r
+     & EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y_u, lineage) @ #u
+     ==> #r < #u"
+simplify
+by contradiction
+
+lemma cache_reveal_use_same_share
+  [reuse, heuristic={cache_lifecycle}]:
+  "All B association_id n S_Y_r S_Y_u lineage #r #u.
+       EndpointCachedShareRevealed(B, 'KDH', association_id, n,
+           S_Y_r) @ #r
+     & EndpointCachedShareUsed(B, 'KDH', association_id, n,
+           S_Y_u, lineage) @ #u
+     ==> S_Y_r = S_Y_u"
+simplify
+by contradiction

@@ -1,0 +1,275 @@
+theory symmetric
+begin
+
+/* Model */
+#include "symmetric-model/crypto_api.spthy"
+#include "symmetric-model/protocol.spthy"
+#include "symmetric-model/oracles.spthy"
+
+/* Invariants */
+#include "symmetric-proofs/invariants/ratchet.spthy"
+#include "symmetric-proofs/invariants/catchup.spthy"
+#include "symmetric-proofs/sanity/cache.spthy"
+#include "symmetric-proofs/sanity/sessions.spthy"
+#include "symmetric-proofs/invariants/cache.spthy"
+#include "symmetric-proofs/invariants/sessions.spthy"
+
+/* 
+    If an initiator and responder accept the same transcript, then they
+    agree on the responder's symmetric share S_Y and on the end-to-end key.
+*/
+lemma correctness
+  [heuristic=I]:
+  "All E_AB E_BA A B association_id n context
+       S_Y_initiator S_Y_responder
+       kappa_initiator kappa_responder #a #b.
+       InitiatorAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y_initiator, context, kappa_initiator) @ #a
+     & ResponderAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y_responder, context, kappa_responder) @ #b
+     ==> S_Y_initiator = S_Y_responder
+       & kappa_initiator = kappa_responder
+       & (Ex PreKeyData_Y S_AB.
+            context =
+              <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>
+          & kappa_initiator =
+              end_to_end_key(<S_Y_initiator, S_AB>))"
+simplify
+by contradiction /* from formulas */
+
+/* Sources */
+#include "symmetric-proofs/sources/authentication.spthy"
+#include "symmetric-proofs/sources/prekey.spthy"
+#include "symmetric-proofs/sources/confirmation.spthy"
+#include "symmetric-proofs/sources/known_shares.spthy"
+#include "symmetric-proofs/sources/issued_shares.spthy"
+#include "symmetric-proofs/agreement/responder_send.spthy"
+#include "symmetric-proofs/agreement/initiator.spthy"
+#include "symmetric-proofs/agreement/responder.spthy"
+#include "symmetric-proofs/secrecy/knowledge.spthy"
+
+#include "symmetric-proofs/sources/matching_keys.spthy"
+#include "symmetric-proofs/sources/matching_tests.spthy"
+#include "symmetric-proofs/sources/matching_shares.spthy"
+#include "symmetric-proofs/secrecy/matching.spthy"
+
+#include "symmetric-proofs/sources/role_tests.spthy"
+#include "symmetric-proofs/sources/role_matching.spthy"
+#include "symmetric-proofs/secrecy/sessions.spthy"
+
+/* 
+   If the adversary knows a tested session key, then one of the 
+   mmeCK events that makes the session non-fresh must have occurred.
+*/
+
+lemma initiator_secrecy
+  [ reuse, heuristic=I,
+   hide_lemma=constructed_key_has_publication,
+   hide_lemma=m_b_from_responder_or_known_share,
+   hide_lemma=m_a_from_initiator_or_known_share,
+   hide_lemma=session_key_reveal_has_accept,
+   hide_lemma=issued_share_fields_unique,
+   hide_lemma=initiator_key_identifies_session,
+   hide_lemma=responder_share_identifies_send,
+   hide_lemma=responder_key_identifies_session,
+   hide_lemma=matching_key_reveal_matches_session,
+   hide_lemma=matching_test_has_accepts,
+   hide_lemma=kdh_derived_key_has_leaked_share,
+   hide_lemma=endpoint_derived_key_has_leaked_share,
+   hide_lemma=derived_key_from_pending_has_reveal,
+   hide_lemma=derived_key_from_initiator_has_reveal,
+   hide_lemma=derived_key_from_responder_has_reveal,
+   hide_lemma=kdh_share_leak_requires_corruption,
+   hide_lemma=endpoint_share_leak_requires_corruption,
+   hide_lemma=pending_reveal_needs_corruption,
+   hide_lemma=initiator_share_reveal_needs_corruption,
+   hide_lemma=responder_share_reveal_needs_corruption,
+   hide_lemma=pending_reveal_has_prekey,
+   hide_lemma=test_initiator_has_accept,
+   hide_lemma=test_responder_has_accept,
+   hide_lemma=responder_send_has_checked_prekey,
+   hide_lemma=prekey_release_follows_get_prekey_data,
+   hide_lemma=released_mac_key_requires_corruption,
+   hide_lemma=checked_prekey_has_release_or_mac_key_leak]:
+  "All E_AB E_BA A B association_id n key_core S_Y S_AB
+       PreKeyData_Y context key #a #t #k.
+       S_Y = end_to_end_key_share(
+               ratchet_key(B, association_id, n, key_core))
+     & context =
+         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>
+     & key = end_to_end_key(<S_Y, S_AB>)
+     & InitiatorAccepted(E_AB, E_BA, A, B, 'KDH',
+           association_id, n, S_Y, context, key) @ #a
+     & TestInitiator(E_AB, E_BA, A, B, 'KDH',
+           association_id, n, S_Y, context, key) @ #t
+     & #a < #t
+     & K(key) @ #k
+     ==> /* 1. A was corrupted before the initiator completed. */
+         (Ex #c. CorruptEndpoint(A) @ #c & #c < #a)
+       | /* 2. B was corrupted before the initiator completed. */
+         (Ex #c. CorruptEndpoint(B) @ #c & #c < #a)
+       | /* 3. The KDH was corrupted before the initiator completed. */
+         (Ex #c. CorruptKDH('KDH') @ #c & #c < #a)
+       | /* 4. This session key, or the matching session key, was revealed. */
+         (Ex role #r.
+           EndToEndKeyRevealed(role, A, B, 'KDH',
+                 association_id, n, context, key) @ #r
+         & #r < #k)
+       | /* 
+            5. Initiator secrecy has one additional case: After A accepts, B may still be
+            waiting for M_A and holding S_Y used in A's key. Corrupting B at this time 
+            must make A's session non-fresh. 
+        */
+
+         (Ex #s #c #r.
+           ResponderSentM_B(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n, S_Y, context,
+                 mac(confirmation_key(<S_Y, S_AB>),
+                     <'ConfirmB', E_AB, E_BA>)) @ #s
+         & CorruptEndpoint(B) @ #c
+         & ResponderSYRevealed(E_AB, E_BA, A, B, 'KDH',
+                 association_id, n, S_Y, context) @ #r
+         & #s < #a
+       & #a < #c
+       & #c < #r
+       & #r < #k)"
+simplify
+solve( (Ex #c. CorruptEndpoint(A) @ #c & #c < #a)
+     ∥ (Ex #c. CorruptEndpoint(B) @ #c & #c < #a)
+     ∥ (Ex #c. CorruptKDH('KDH') @ #c & #c < #a)
+     ∥ (Ex role #r.
+         EndToEndKeyRevealed(role, A, B, 'KDH', association_id, n,
+               <A, B, 'KDH', n,
+                <A, 'KDH', n,
+                 mac(association_mac_key(B, association_id, static_mac_core),
+                     <A, 'KDH', n>)>,
+                ~E_AB, E_BA, $S_AB>,
+               end_to_end_key(<
+                 end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                    key_core)),
+                 $S_AB>)) @ #r
+       & (#r < #vk.2 | #r = #vk.2))
+     ∥ (Ex #s #c #r.
+         ResponderSentM_B(~E_AB, E_BA, A, B, 'KDH', association_id, n,
+               end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                key_core)),
+               <A, B, 'KDH', n,
+                <A, 'KDH', n,
+                 mac(association_mac_key(B, association_id, static_mac_core),
+                     <A, 'KDH', n>)>,
+                ~E_AB, E_BA, $S_AB>,
+               mac(confirmation_key(<
+                     end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                      key_core)),
+                     $S_AB>),
+                   <'ConfirmB', ~E_AB, E_BA>)) @ #s
+       & CorruptEndpoint(B) @ #c
+       & ResponderSYRevealed(~E_AB, E_BA, A, B, 'KDH',
+               association_id, n,
+               end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                key_core)),
+               <A, B, 'KDH', n,
+                <A, 'KDH', n,
+                 mac(association_mac_key(B, association_id, static_mac_core),
+                     <A, 'KDH', n>)>,
+                ~E_AB, E_BA, $S_AB>) @ #r
+       & #s < #a & #a < #c & #c < #r & #r < #vk.2) )
+  case case_1
+  by contradiction
+next
+  case case_2
+  by contradiction
+next
+  case case_3
+  by contradiction
+next
+  case case_4
+  by contradiction
+next
+  case case_5
+  by contradiction
+qed
+
+lemma responder_secrecy
+  [ reuse, heuristic=I,
+   hide_lemma=constructed_key_has_publication,
+   hide_lemma=m_b_from_responder_or_known_share,
+   hide_lemma=m_a_from_initiator_or_known_share,
+   hide_lemma=session_key_reveal_has_accept,
+   hide_lemma=issued_share_fields_unique,
+   hide_lemma=initiator_key_identifies_session,
+   hide_lemma=responder_share_identifies_send,
+   hide_lemma=responder_key_identifies_session,
+   hide_lemma=matching_key_reveal_matches_session,
+   hide_lemma=matching_test_has_accepts,
+   hide_lemma=kdh_derived_key_has_leaked_share,
+   hide_lemma=endpoint_derived_key_has_leaked_share,
+   hide_lemma=derived_key_from_pending_has_reveal,
+   hide_lemma=derived_key_from_initiator_has_reveal,
+   hide_lemma=derived_key_from_responder_has_reveal,
+   hide_lemma=kdh_share_leak_requires_corruption,
+   hide_lemma=endpoint_share_leak_requires_corruption,
+   hide_lemma=pending_reveal_needs_corruption,
+   hide_lemma=initiator_share_reveal_needs_corruption,
+   hide_lemma=responder_share_reveal_needs_corruption,
+   hide_lemma=pending_reveal_has_prekey,
+   hide_lemma=test_initiator_has_accept,
+   hide_lemma=test_responder_has_accept,
+   hide_lemma=responder_send_has_checked_prekey,
+   hide_lemma=prekey_release_follows_get_prekey_data,
+   hide_lemma=released_mac_key_requires_corruption,
+   hide_lemma=checked_prekey_has_release_or_mac_key_leak]:
+  "All E_AB E_BA A B association_id n key_core S_Y S_AB
+       PreKeyData_Y context key #b #t #k.
+       S_Y = end_to_end_key_share(
+               ratchet_key(B, association_id, n, key_core))
+     & context =
+         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>
+     & key = end_to_end_key(<S_Y, S_AB>)
+     & ResponderAccepted(E_AB, E_BA, A, B, 'KDH',
+           association_id, n, S_Y, context, key) @ #b
+     & TestResponder(E_AB, E_BA, A, B, 'KDH',
+           association_id, n, S_Y, context, key) @ #t
+     & #b < #t
+     & K(key) @ #k
+     ==> /* 1. A was corrupted before the responder completed. */
+         (Ex #c. CorruptEndpoint(A) @ #c & #c < #b)
+       | /* 2. B was corrupted before the responder completed. */
+         (Ex #c. CorruptEndpoint(B) @ #c & #c < #b)
+       | /* 3. The KDH was corrupted before the responder completed. */
+         (Ex #c. CorruptKDH('KDH') @ #c & #c < #b)
+       | /* 4. This session key, or the matching session key, was revealed. */
+         (Ex role #r.
+           EndToEndKeyRevealed(role, A, B, 'KDH',
+                 association_id, n, context, key) @ #r
+         & #r < #k)"
+simplify
+solve( (Ex #c. CorruptEndpoint(A) @ #c & #c < #b)
+     ∥ (Ex #c. CorruptEndpoint(B) @ #c & #c < #b)
+     ∥ (Ex #c. CorruptKDH('KDH') @ #c & #c < #b)
+     ∥ (Ex role #r.
+         EndToEndKeyRevealed(role, A, B, 'KDH', association_id, n,
+               <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+               end_to_end_key(<
+                 end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                    key_core)),
+                 S_AB>)) @ #r
+       & (#r < #vk.1 | #r = #vk.1)) )
+  case case_1
+  by contradiction
+next
+  case case_2
+  by contradiction
+next
+  case case_3
+  by contradiction
+next
+  case case_4
+  by contradiction
+qed
+
+/* Additional results */
+#include "symmetric-proofs/agreement/injective.spthy"
+#include "symmetric-proofs/secrecy/responder_after_issuance.spthy"
+
+end

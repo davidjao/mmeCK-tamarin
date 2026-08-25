@@ -1,0 +1,460 @@
+lemma responder_send_has_session_fields [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB context #s.
+       ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y, context,
+             mac(confirmation_key(<S_Y, S_AB>),
+                 <'ConfirmB', E_AB, E_BA>)) @ #s
+     ==> Ex PreKeyData_Y.
+           context =
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>"
+simplify
+solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                         context, mac(confirmation_key(<S_Y, S_AB>), <'ConfirmB', E_AB, E_BA>)
+       ) @ #s )
+  case EndpointCatchupMatch
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+qed
+
+lemma issuance_records_kdh_share [reuse, heuristic=I]:
+  "All A B association_id n S_Y PreKeyData_Y #g.
+       GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+             S_Y, PreKeyData_Y) @ #g
+     ==> Ex key_secret lineage_status.
+           KDHKeySecretUsed('KDH', B, association_id, n,
+                 key_secret, S_Y, lineage_status) @ #g"
+simplify
+by contradiction
+
+lemma responder_send_has_endpoint_share [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y context M_B #s.
+       ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y, context, M_B) @ #s
+     ==> Ex key_secret lineage_status #u.
+           EndpointKeySecretUsed(B, 'KDH', association_id, n,
+                 key_secret, S_Y, lineage_status) @ #u
+         & (#u < #s | #u = #s)"
+simplify
+solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                         context, M_B
+       ) @ #s )
+  case EndpointCatchupMatch
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+qed
+
+lemma same_counter_shares_match [reuse, heuristic=I]:
+  "All E_AB E_BA A_issued A_responder B association_id n
+       S_Y_issued S_Y_responder PreKeyData_Y context M_B #g #s.
+       GetPreKeyDataCompleted(A_issued, B, 'KDH', association_id, n,
+             S_Y_issued, PreKeyData_Y) @ #g
+     & ResponderSentM_B(E_AB, E_BA, A_responder, B, 'KDH',
+             association_id, n, S_Y_responder, context, M_B) @ #s
+     ==> S_Y_issued = S_Y_responder"
+simplify
+by contradiction
+
+lemma m_b_prekey_matches_or_corrupt [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #s.
+       ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y,
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             mac(confirmation_key(<S_Y, S_AB>),
+                 <'ConfirmB', E_AB, E_BA>)) @ #s
+     ==> (Ex #g.
+           GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+                 S_Y, PreKeyData_Y) @ #g
+         & #g < #s)
+       | (Ex #c. CorruptEndpoint(B) @ #c & #c < #s)
+       | (Ex #c. CorruptKDH('KDH') @ #c & #c < #s)"
+simplify
+solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                         <A, B, 'KDH', n, <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>,
+                          E_AB, E_BA, S_AB>,
+                         mac(confirmation_key(<S_Y, S_AB>), <'ConfirmB', E_AB, E_BA>)
+       ) @ #s )
+  case EndpointCatchupMatch
+  solve( (∃ S_Y_issued #g.
+           (GetPreKeyDataCompleted( A, B, 'KDH', association_id,
+                                    next_key_secret_counter(previous), S_Y_issued,
+                                    <A, 'KDH', next_key_secret_counter(previous),
+                                     mac(association_mac_key(B, association_id, static_mac_core.1),
+                                         <A, 'KDH', next_key_secret_counter(previous)>)
+                                    >
+            ) @ #g)
+          ∧
+           #g < #s)  ∥
+         (∃ static_mac_key m leaked_key #r #c.
+           (<A, 'KDH', next_key_secret_counter(previous),
+             mac(association_mac_key(B, association_id, static_mac_core.1),
+                 <A, 'KDH', next_key_secret_counter(previous)>)
+            > =
+            <A, 'KDH', next_key_secret_counter(previous),
+             mac(static_mac_key, <A, 'KDH', next_key_secret_counter(previous)>)>) ∧
+           (KDHKeySecretStateReadValue( 'KDH', B, association_id, m, leaked_key
+            ) @ #r) ∧
+           (CorruptKDH( 'KDH' ) @ #c)
+          ∧
+           (#c < #r) ∧ (#r < #s))  ∥
+         (∃ static_mac_key m leaked_key #r #c.
+           (<A, 'KDH', next_key_secret_counter(previous),
+             mac(association_mac_key(B, association_id, static_mac_core.1),
+                 <A, 'KDH', next_key_secret_counter(previous)>)
+            > =
+            <A, 'KDH', next_key_secret_counter(previous),
+             mac(static_mac_key, <A, 'KDH', next_key_secret_counter(previous)>)>) ∧
+           (EndpointKeySecretStateReadValue( B, 'KDH', association_id, m, leaked_key
+            ) @ #r) ∧
+           (CorruptEndpoint( B ) @ #c)
+          ∧
+           (#c < #r) ∧ (#r < #s)) )
+    case case_1
+    by contradiction
+  next
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  qed
+next
+  case EstablishEndToEndKey_RespondCached
+  solve( (∃ S_Y_issued #g.
+           (GetPreKeyDataCompleted( A, B, 'KDH', association_id, n, S_Y_issued,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >
+            ) @ #g)
+          ∧
+           #g < #s)  ∥
+         (∃ static_mac_key m leaked_key #r #c.
+           (<A, 'KDH', n,
+             mac(association_mac_key(B, association_id, static_mac_core),
+                 <A, 'KDH', n>)
+            > =
+            <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>) ∧
+           (KDHKeySecretStateReadValue( 'KDH', B, association_id, m, leaked_key
+            ) @ #r) ∧
+           (CorruptKDH( 'KDH' ) @ #c)
+          ∧
+           (#c < #r) ∧ (#r < #s))  ∥
+         (∃ static_mac_key m leaked_key #r #c.
+           (<A, 'KDH', n,
+             mac(association_mac_key(B, association_id, static_mac_core),
+                 <A, 'KDH', n>)
+            > =
+            <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>) ∧
+           (EndpointKeySecretStateReadValue( B, 'KDH', association_id, m, leaked_key
+            ) @ #r) ∧
+           (CorruptEndpoint( B ) @ #c)
+          ∧
+           (#c < #r) ∧ (#r < #s)) )
+    case case_1
+    by contradiction
+  next
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  qed
+next
+  case EstablishEndToEndKey_RespondCurrent
+  solve( (∃ S_Y_issued #g.
+           (GetPreKeyDataCompleted( A, B, 'KDH', association_id, n, S_Y_issued,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >
+            ) @ #g)
+          ∧
+           #g < #s)  ∥
+         (∃ static_mac_key m leaked_key #r #c.
+           (<A, 'KDH', n,
+             mac(association_mac_key(B, association_id, static_mac_core),
+                 <A, 'KDH', n>)
+            > =
+            <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>) ∧
+           (KDHKeySecretStateReadValue( 'KDH', B, association_id, m, leaked_key
+            ) @ #r) ∧
+           (CorruptKDH( 'KDH' ) @ #c)
+          ∧
+           (#c < #r) ∧ (#r < #s))  ∥
+         (∃ static_mac_key m leaked_key #r #c.
+           (<A, 'KDH', n,
+             mac(association_mac_key(B, association_id, static_mac_core),
+                 <A, 'KDH', n>)
+            > =
+            <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>) ∧
+           (EndpointKeySecretStateReadValue( B, 'KDH', association_id, m, leaked_key
+            ) @ #r) ∧
+           (CorruptEndpoint( B ) @ #c)
+          ∧
+           (#c < #r) ∧ (#r < #s)) )
+    case case_1
+    by contradiction
+  next
+    case case_2
+    by contradiction
+  next
+    case case_3
+    by contradiction
+  qed
+qed
+
+lemma responder_share_fixes_owner_counter [reuse, heuristic=I]:
+  "All E_AB E_BA A0 B0 association_id0 n0
+       B association_id n key_core context M_B #s.
+       ResponderSentM_B(E_AB, E_BA, A0, B0, 'KDH',
+             association_id0, n0,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             context, M_B) @ #s
+     ==> B0 = B
+       & association_id0 = association_id
+       & n0 = n"
+simplify
+solve( ResponderSentM_B( E_AB, E_BA, A0, B0, 'KDH', association_id0, n0,
+                         end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                         context, M_B
+       ) @ #s )
+  case EndpointCatchupMatch
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+qed
+
+lemma responder_share_issued_or_corrupt [reuse, heuristic=I]:
+  "All E_AB E_BA A A0 B B0 association_id association_id0 n n0
+       key_core S_AB PreKeyData_Y context0 #g #s.
+       GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             PreKeyData_Y) @ #g
+     & ResponderSentM_B(E_AB, E_BA, A0, B0, 'KDH',
+             association_id0, n0,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             context0,
+             mac(confirmation_key(
+                   <end_to_end_key_share(
+                       ratchet_key(B, association_id, n, key_core)),
+                    S_AB>),
+                 <'ConfirmB', E_AB, E_BA>)) @ #s
+     ==> (ResponderSentM_B(E_AB, E_BA, A, B, 'KDH',
+             association_id, n,
+             end_to_end_key_share(
+                 ratchet_key(B, association_id, n, key_core)),
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             mac(confirmation_key(
+                   <end_to_end_key_share(
+                       ratchet_key(B, association_id, n, key_core)),
+                    S_AB>),
+                 <'ConfirmB', E_AB, E_BA>)) @ #s)
+       | (Ex #c. CorruptEndpoint(B) @ #c & #c < #s)
+       | (Ex #c. CorruptKDH('KDH') @ #c & #c < #s)"
+simplify
+solve( ResponderSentM_B( E_AB, E_BA, A0, B, 'KDH', association_id, n,
+                         end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                         <A0, B, 'KDH', n, <A0, 'KDH', n, mac(static_mac_key, <A0, 'KDH', n>)>,
+                          E_AB, E_BA, S_AB>,
+                         mac(confirmation_key(<
+                                               end_to_end_key_share(ratchet_key(B, association_id, n,
+                                                                                key_core)),
+                                               S_AB>),
+                             <'ConfirmB', E_AB, E_BA>)
+       ) @ #s )
+  case EndpointCatchupMatch
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id,
+                                next_key_secret_counter(previous),
+                                ratchet_key(B, association_id, next_key_secret_counter(previous),
+                                            roll_secret(ratchet_key(B, association_id, previous, key_core))),
+                                end_to_end_key_share(ratchet_key(B, association_id,
+                                                                 next_key_secret_counter(previous),
+                                                                 roll_secret(ratchet_key(B, association_id,
+                                                                                         previous,
+                                                                                         key_core)))),
+                                lineage_status.3
+         ) @ #u )
+    case EndpointCatchupMatch
+    solve( !Endpoint( A ) ▶₀ #g )
+      case CreateEndpoint
+      solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+             ) ▶₁ #g )
+        case SetupAssociation
+        solve( (∃ S_Y_issued #g.
+                 (GetPreKeyDataCompleted( A0, B, 'KDH', association_id,
+                                          next_key_secret_counter(previous), S_Y_issued,
+                                          <A0, 'KDH', next_key_secret_counter(previous),
+                                           mac(association_mac_key(B, association_id, static_mac_core.1),
+                                               <A0, 'KDH', next_key_secret_counter(previous)>)
+                                          >
+                  ) @ #g)
+                ∧
+                 #g < #s)  ∥
+               (∃ static_mac_key m leaked_key #r #c.
+                 (<A0, 'KDH', next_key_secret_counter(previous),
+                   mac(association_mac_key(B, association_id, static_mac_core.1),
+                       <A0, 'KDH', next_key_secret_counter(previous)>)
+                  > =
+                  <A0, 'KDH', next_key_secret_counter(previous),
+                   mac(static_mac_key, <A0, 'KDH', next_key_secret_counter(previous)>)>) ∧
+                 (KDHKeySecretStateReadValue( 'KDH', B, association_id, m, leaked_key
+                  ) @ #r) ∧
+                 (CorruptKDH( 'KDH' ) @ #c)
+                ∧
+                 (#c < #r) ∧ (#r < #s))  ∥
+               (∃ static_mac_key m leaked_key #r #c.
+                 (<A0, 'KDH', next_key_secret_counter(previous),
+                   mac(association_mac_key(B, association_id, static_mac_core.1),
+                       <A0, 'KDH', next_key_secret_counter(previous)>)
+                  > =
+                  <A0, 'KDH', next_key_secret_counter(previous),
+                   mac(static_mac_key, <A0, 'KDH', next_key_secret_counter(previous)>)>) ∧
+                 (EndpointKeySecretStateReadValue( B, 'KDH', association_id, m, leaked_key
+                  ) @ #r) ∧
+                 (CorruptEndpoint( B ) @ #c)
+                ∧
+                 (#c < #r) ∧ (#r < #s)) )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        next
+          case case_3
+          by contradiction
+        qed
+      qed
+    qed
+  qed
+next
+  case EstablishEndToEndKey_RespondCached
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id, n,
+                                ratchet_key(B, association_id, n, key_core),
+                                end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                lineage_status.3
+         ) @ #u )
+    case EndpointCatchupCacheStep
+    solve( !Endpoint( A ) ▶₀ #g )
+      case CreateEndpoint
+      solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+             ) ▶₁ #g )
+        case SetupAssociation
+        solve( (∃ S_Y_issued #g.
+                 (GetPreKeyDataCompleted( A0, B, 'KDH', association_id.1, n, S_Y_issued,
+                                          <A0, 'KDH', n,
+                                           mac(association_mac_key(B, association_id.1, static_mac_core.1),
+                                               <A0, 'KDH', n>)
+                                          >
+                  ) @ #g)
+                ∧
+                 #g < #s)  ∥
+               (∃ static_mac_key m leaked_key #r #c.
+                 (<A0, 'KDH', n,
+                   mac(association_mac_key(B, association_id.1, static_mac_core.1),
+                       <A0, 'KDH', n>)
+                  > =
+                  <A0, 'KDH', n, mac(static_mac_key, <A0, 'KDH', n>)>) ∧
+                 (KDHKeySecretStateReadValue( 'KDH', B, association_id.1, m, leaked_key
+                  ) @ #r) ∧
+                 (CorruptKDH( 'KDH' ) @ #c)
+                ∧
+                 (#c < #r) ∧ (#r < #s))  ∥
+               (∃ static_mac_key m leaked_key #r #c.
+                 (<A0, 'KDH', n,
+                   mac(association_mac_key(B, association_id.1, static_mac_core.1),
+                       <A0, 'KDH', n>)
+                  > =
+                  <A0, 'KDH', n, mac(static_mac_key, <A0, 'KDH', n>)>) ∧
+                 (EndpointKeySecretStateReadValue( B, 'KDH', association_id.1, m,
+                                                   leaked_key
+                  ) @ #r) ∧
+                 (CorruptEndpoint( B ) @ #c)
+                ∧
+                 (#c < #r) ∧ (#r < #s)) )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        next
+          case case_3
+          by contradiction
+        qed
+      qed
+    qed
+  qed
+next
+  case EstablishEndToEndKey_RespondCurrent
+  solve( EndpointKeySecretUsed( B, 'KDH', association_id, n,
+                                ratchet_key(B, association_id, n, key_core),
+                                end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                lineage_status.2
+         ) @ #u )
+    case EstablishEndToEndKey_RespondCurrent
+    solve( !Endpoint( A ) ▶₀ #g )
+      case CreateEndpoint
+      solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+             ) ▶₁ #g )
+        case SetupAssociation
+        solve( (∃ S_Y_issued #g.
+                 (GetPreKeyDataCompleted( A0, B, 'KDH', association_id.1, n, S_Y_issued,
+                                          <A0, 'KDH', n,
+                                           mac(association_mac_key(B, association_id.1, static_mac_core.1),
+                                               <A0, 'KDH', n>)
+                                          >
+                  ) @ #g)
+                ∧
+                 #g < #s)  ∥
+               (∃ static_mac_key m leaked_key #r #c.
+                 (<A0, 'KDH', n,
+                   mac(association_mac_key(B, association_id.1, static_mac_core.1),
+                       <A0, 'KDH', n>)
+                  > =
+                  <A0, 'KDH', n, mac(static_mac_key, <A0, 'KDH', n>)>) ∧
+                 (KDHKeySecretStateReadValue( 'KDH', B, association_id.1, m, leaked_key
+                  ) @ #r) ∧
+                 (CorruptKDH( 'KDH' ) @ #c)
+                ∧
+                 (#c < #r) ∧ (#r < #s))  ∥
+               (∃ static_mac_key m leaked_key #r #c.
+                 (<A0, 'KDH', n,
+                   mac(association_mac_key(B, association_id.1, static_mac_core.1),
+                       <A0, 'KDH', n>)
+                  > =
+                  <A0, 'KDH', n, mac(static_mac_key, <A0, 'KDH', n>)>) ∧
+                 (EndpointKeySecretStateReadValue( B, 'KDH', association_id.1, m,
+                                                   leaked_key
+                  ) @ #r) ∧
+                 (CorruptEndpoint( B ) @ #c)
+                ∧
+                 (#c < #r) ∧ (#r < #s)) )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        next
+          case case_3
+          by contradiction
+        qed
+      qed
+    qed
+  qed
+qed

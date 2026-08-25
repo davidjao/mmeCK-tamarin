@@ -1,0 +1,444 @@
+/* One fixed KDH and sessions between two endpoints. */
+restriction initialize_kdh_once:
+  "All #i #j.
+     KDHInitialized('KDH') @ #i & KDHInitialized('KDH') @ #j
+     ==> #i = #j"
+
+restriction distinct_session_endpoints:
+  "All A #i. DistinctEndpoints(A, A) @ #i ==> F"
+
+/* Catch-up cannot start at equality. */
+restriction cache_algorithm_current_uses_exact_branch:
+  "All E_AB E_BA A B association_id n #i.
+     ResponderCatchupStarted(E_AB, E_BA, A, B, 'KDH', association_id,
+          n, n) @ #i
+     ==> F"
+
+/* No pre-derivation when its current counter equals its target counter. */
+restriction cache_algorithm_catchup_stops_at_target:
+  "All E_AB E_BA A B association_id n next_n #i.
+     EndpointCatchupAdvanced(E_AB, E_BA, A, B, association_id,
+          n, next_n, n) @ #i
+     ==> F"
+
+rule InitializeKDH:
+  [ ]
+  --[ KDHInitialized('KDH') ]->
+  [ !KDH('KDH'), CanCorruptKDH('KDH') ]
+
+rule CreateEndpoint:
+  [ Fr(~A) ]
+  --[ EndpointCreated(~A) ]->
+  [ !Endpoint(~A), CanCorruptEndpoint(~A), Out(~A) ]
+
+/*
+  Idealized Enrollment and EstablishLink abstraction
+*/
+rule SetupAssociation:
+  [
+    !KDH('KDH'),
+    !Endpoint(B),
+    Fr(~association_id),
+    Fr(~key_secret_0),
+    Fr(~static_mac_key)
+  ]
+  --[
+    AssociationSetup(B, 'KDH', ~association_id)
+  ]->
+  [
+    !EndpointKDHAssociation(B, 'KDH', ~association_id),
+    KDHKeySecretState('KDH', B, ~association_id, 'c0',
+          key_secret_root(~key_secret_0),
+          ratchet_key(B, ~association_id, 'c0', key_secret_root(~key_secret_0)),
+          ~static_mac_key,
+          association_mac_key(B, ~association_id, ~static_mac_key),
+          'not_read', 'clean'),
+    EndpointRatchetPosition(~association_id, B, 'KDH', 'c0'),
+    EndpointKeySecretRawState(B, 'KDH', ~association_id,
+          key_secret_root(~key_secret_0),
+          ratchet_key(B, ~association_id, 'c0', key_secret_root(~key_secret_0)),
+          'not_read', 'clean'),
+    EndpointKeySecretControlState(B, 'KDH', ~association_id, 'c0',
+          ~static_mac_key,
+          association_mac_key(B, ~association_id, ~static_mac_key),
+          'idle'),
+    Out(~association_id)
+  ]
+/* GetPreKeyData over the ideal endpoint/KDH channel */
+
+rule GetPreKeyData:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    static_mac_key = association_mac_key(B, association_id, static_mac_core)
+    next_key_secret = ratchet_key(B, association_id,
+          next_key_secret_counter(n), roll_secret(key_secret))
+    S_Y = end_to_end_key_share(key_secret)
+    M = mac(static_mac_key, <A, 'KDH', n>)
+    PreKeyData_Y = <A, 'KDH', n, M>
+  in
+  [
+    !Endpoint(A),
+    !EndpointKDHAssociation(A, 'KDH', requester_association_id),
+    KDHKeySecretState('KDH', B, association_id, n,
+          key_core, key_secret, static_mac_core, static_mac_key,
+          read_status, lineage_status)
+  ]
+  --[
+    DistinctEndpoints(A, B),
+    GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+                 S_Y, PreKeyData_Y),
+    KDHKeySecretRolled('KDH', B, association_id, n,
+          next_key_secret_counter(n)),
+    KDHKeySecretUsed('KDH', B, association_id, n,
+                 key_secret, S_Y, lineage_status),
+    KDHShareLineageRecorded(A, B, 'KDH', association_id, n,
+                 S_Y, lineage_status)
+  ]->
+  [
+    KDHKeySecretState('KDH', B, association_id,
+          next_key_secret_counter(n), roll_secret(key_secret), next_key_secret,
+          static_mac_core, static_mac_key, 'not_read', lineage_status),
+    PendingGetPreKeyData(A, B, 'KDH', association_id, n,
+             key_core, key_secret, S_Y, PreKeyData_Y, 'not_read'),
+    !KDHShareLineage(A, B, 'KDH', association_id, n,
+          S_Y, lineage_status)
+  ]
+
+rule EstablishEndToEndKey_Init:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    S_Y = end_to_end_key_share(key_secret)
+    PreKeyData_Y = <A, 'KDH', n, M>
+  in
+  [
+    Fr(~E_AB),
+    PendingGetPreKeyData(A, B, 'KDH', association_id, n,
+             key_core, key_secret, S_Y, PreKeyData_Y, read_status)
+  ]
+  --[
+    EstablishEndToEndKeyStarted(~E_AB, A, B, 'KDH', association_id, n,
+             S_Y, $S_AB, PreKeyData_Y),
+    PreKeyDataReleased(A, B, 'KDH', association_id, n,
+             PreKeyData_Y, M)
+  ]->
+  [
+    InitiatorSessionState(~E_AB, A, B, 'KDH', association_id, n,
+          key_core, key_secret, S_Y, $S_AB, PreKeyData_Y, 'not_read'),
+    Out(<~E_AB, $S_AB, PreKeyData_Y>),
+    Out(PreKeyData_Y)
+  ]
+
+/* Exact match branch */
+rule EstablishEndToEndKey_RespondCurrent:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    static_mac_key = association_mac_key(B, association_id, static_mac_core)
+    next_key_secret = ratchet_key(B, association_id,
+          next_key_secret_counter(n), roll_secret(key_secret))
+    M = mac(static_mac_key, <A, 'KDH', n>)
+    PreKeyData_Y = <A, 'KDH', n, M>
+    S_Y = end_to_end_key_share(key_secret)
+    context = <A, B, 'KDH', n, PreKeyData_Y,
+               E_AB, ~E_BA, S_AB>
+    kappa_conf = confirmation_key(<S_Y, S_AB>)
+    M_B = mac(kappa_conf, <'ConfirmB', E_AB, ~E_BA>)
+  in
+  [
+    Fr(~E_BA),
+    In(E_AB), In(S_AB), In(PreKeyData_Y),
+    !Endpoint(A),
+    EndpointRatchetPosition(association_id, B, 'KDH', n),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          key_core, key_secret, read_status, lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id, n,
+          static_mac_core, static_mac_key, 'idle')
+  ]
+  --[
+    DistinctEndpoints(A, B),
+    ResponderCurrentBranch(E_AB, ~E_BA, A, B, association_id, n),
+    ResponderSentM_B(E_AB, ~E_BA, A, B, 'KDH', association_id, n,
+                 S_Y, context, M_B),
+    ResponderInspectedPreKey(A, B, 'KDH', association_id, n,
+                 static_mac_key, PreKeyData_Y, M),
+    EndpointKeySecretRolled(B, 'KDH', association_id, n,
+          next_key_secret_counter(n)),
+    EndpointKeySecretUsed(B, 'KDH', association_id, n,
+                 key_secret, S_Y, lineage_status),
+    EndpointShareLineageRecorded(A, B, 'KDH', association_id, n,
+                 S_Y, lineage_status)
+  ]->
+  [
+    EndpointRatchetPosition(association_id, B, 'KDH',
+          next_key_secret_counter(n)),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          roll_secret(key_secret), next_key_secret,
+          'not_read', lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id,
+          next_key_secret_counter(n), static_mac_core, static_mac_key, 'idle'),
+    ResponderSessionState(A, B, 'KDH', association_id, n,
+          S_Y, S_AB, PreKeyData_Y, E_AB, ~E_BA, read_status),
+    !EndpointShareLineage(A, B, 'KDH', association_id, n,
+          S_Y, lineage_status),
+    Out(<~E_BA, M_B>)
+  ]
+
+/* Catch-up branch for m < n. */
+rule EstablishEndToEndKey_RespondCatchup:
+  let
+    static_mac_key = association_mac_key(B, association_id, static_mac_core)
+    M = mac(static_mac_key, <A, 'KDH', n>)
+    PreKeyData_Y = <A, 'KDH', n, M>
+  in
+  [
+    Fr(~E_BA),
+    In(E_AB), In(S_AB), In(PreKeyData_Y),
+    !Endpoint(A),
+    EndpointKeySecretControlState(B, 'KDH', association_id, m,
+          static_mac_core, static_mac_key, 'idle')
+  ]
+  --[
+    DistinctEndpoints(A, B),
+    ResponderCatchupBranch(E_AB, ~E_BA, A, B, association_id, m, n),
+    ResponderCatchupStarted(E_AB, ~E_BA, A, B, 'KDH', association_id,
+          m, n),
+    ResponderInspectedPreKey(A, B, 'KDH', association_id, n,
+                 static_mac_key, PreKeyData_Y, M),
+    CatchupPreKeyCarried(~E_BA, E_AB, A, B, association_id, n,
+          PreKeyData_Y)
+  ]->
+  [
+    EndpointKeySecretControlState(B, 'KDH', association_id, m,
+          static_mac_core, static_mac_key,
+          <'catchup', E_AB, ~E_BA, A, n, S_AB, PreKeyData_Y, 'must_step'>),
+    CatchupChainToken(~E_BA, E_AB, A, B, association_id, n),
+    !CatchupFreshEBA(~E_BA)
+  ]
+
+/* One iteration stores (m, S_Y) in D_Y and rolls the key secret */
+rule EndpointCatchupCacheStep:
+  let
+    key_secret = ratchet_key(B, association_id, m, key_core)
+    next_key_secret = ratchet_key(B, association_id,
+          next_key_secret_counter(m), roll_secret(key_secret))
+    S_Y_cached = end_to_end_key_share(key_secret)
+  in
+  [
+    EndpointRatchetPosition(association_id, B, 'KDH', m),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          key_core, key_secret, read_status, lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id, m,
+          static_mac_core, static_mac_key,
+          <'catchup', E_AB, E_BA, A, n, S_AB, PreKeyData_Y,
+           catchup_phase>),
+    CatchupChainToken(E_BA, E_AB, A, B, association_id, n)
+  ]
+  --[
+    EndpointCatchupAdvanced(E_AB, E_BA, A, B, association_id,
+          m, next_key_secret_counter(m), n),
+    EndpointKeySecretRolled(B, 'KDH', association_id, m,
+          next_key_secret_counter(m)),
+    EndpointKeySecretUsed(B, 'KDH', association_id, m,
+          key_secret, S_Y_cached, lineage_status),
+    EndpointCachedShareCreated(B, 'KDH', association_id, m,
+          S_Y_cached, lineage_status),
+    CatchupPreKeyCarried(E_BA, E_AB, A, B, association_id, n,
+          PreKeyData_Y)
+  ]->
+  [
+    EndpointRatchetPosition(association_id, B, 'KDH',
+          next_key_secret_counter(m)),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          roll_secret(key_secret), next_key_secret,
+          'not_read', lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id,
+          next_key_secret_counter(m), static_mac_core, static_mac_key,
+          <'catchup', E_AB, E_BA, A, n, S_AB, PreKeyData_Y, 'stepped'>),
+    CatchupChainToken(E_BA, E_AB, A, B, association_id, n),
+    EndpointCachedShare(B, 'KDH', association_id, m,
+          S_Y_cached, 'not_read', lineage_status)
+  ]
+
+/* At m = n, derive S_Y, roll to next(n), and use the share immediately */
+rule EndpointCatchupMatch:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    next_key_secret = ratchet_key(B, association_id,
+          next_key_secret_counter(n), roll_secret(key_secret))
+    S_Y = end_to_end_key_share(key_secret)
+    context = <A, B, 'KDH', n, PreKeyData_Y,
+               E_AB, E_BA, S_AB>
+    kappa_conf = confirmation_key(<S_Y, S_AB>)
+    M_B = mac(kappa_conf, <'ConfirmB', E_AB, E_BA>)
+  in
+  [
+    EndpointRatchetPosition(association_id, B, 'KDH', n),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          key_core, key_secret, read_status, lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id, n,
+          static_mac_core, static_mac_key,
+          <'catchup', E_AB, E_BA, A, n, S_AB, PreKeyData_Y, 'stepped'>),
+    CatchupChainToken(E_BA, E_AB, A, B, association_id, n),
+    !CatchupFreshEBA(E_BA)
+  ]
+  --[
+    ResponderCatchupCompleted(E_AB, E_BA, A, B, 'KDH', association_id, n),
+    ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y, context, M_B),
+    EndpointKeySecretRolled(B, 'KDH', association_id, n,
+          next_key_secret_counter(n)),
+    EndpointKeySecretUsed(B, 'KDH', association_id, n,
+                 key_secret, S_Y, lineage_status),
+    EndpointShareLineageRecorded(A, B, 'KDH', association_id, n,
+                 S_Y, lineage_status),
+    CatchupPreKeyCarried(E_BA, E_AB, A, B, association_id, n,
+          PreKeyData_Y)
+  ]->
+  [
+    EndpointRatchetPosition(association_id, B, 'KDH',
+          next_key_secret_counter(n)),
+    EndpointKeySecretRawState(B, 'KDH', association_id,
+          roll_secret(key_secret), next_key_secret,
+          'not_read', lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id,
+          next_key_secret_counter(n), static_mac_core, static_mac_key, 'idle'),
+    ResponderSessionState(A, B, 'KDH', association_id, n,
+          S_Y, S_AB, PreKeyData_Y, E_AB, E_BA, read_status),
+    !EndpointShareLineage(A, B, 'KDH', association_id, n,
+          S_Y, lineage_status),
+    Out(<E_BA, M_B>)
+  ]
+
+/* Cached branch for an existing (n, S_Y) entry in D_Y */
+rule EstablishEndToEndKey_RespondCached:
+  let
+    static_mac_key = association_mac_key(B, association_id, static_mac_core)
+    M = mac(static_mac_key, <A, 'KDH', n>)
+    PreKeyData_Y = <A, 'KDH', n, M>
+    context = <A, B, 'KDH', n, PreKeyData_Y,
+               E_AB, ~E_BA, S_AB>
+    kappa_conf = confirmation_key(<S_Y, S_AB>)
+    M_B = mac(kappa_conf, <'ConfirmB', E_AB, ~E_BA>)
+  in
+  [
+    Fr(~E_BA),
+    In(E_AB), In(S_AB), In(PreKeyData_Y),
+    !Endpoint(A),
+    EndpointCachedShare(B, 'KDH', association_id, n,
+          S_Y, cache_read_status, lineage_status),
+    EndpointKeySecretControlState(B, 'KDH', association_id, m,
+          static_mac_core, static_mac_key, 'idle')
+  ]
+  --[
+    DistinctEndpoints(A, B),
+    ResponderCachedBranch(E_AB, ~E_BA, A, B, association_id,
+          n, m),
+    ResponderSentM_B(E_AB, ~E_BA, A, B, 'KDH', association_id, n,
+                 S_Y, context, M_B),
+    ResponderInspectedPreKey(A, B, 'KDH', association_id, n,
+                 static_mac_key, PreKeyData_Y, M),
+    EndpointCachedShareUsed(B, 'KDH', association_id, n,
+                 S_Y, lineage_status),
+    EndpointShareLineageRecorded(A, B, 'KDH', association_id, n,
+                 S_Y, lineage_status)
+  ]->
+  [
+    EndpointKeySecretControlState(B, 'KDH', association_id, m,
+          static_mac_core, static_mac_key, 'idle'),
+    ResponderSessionState(A, B, 'KDH', association_id, n,
+          S_Y, S_AB, PreKeyData_Y, E_AB, ~E_BA, cache_read_status),
+    !EndpointShareLineage(A, B, 'KDH', association_id, n,
+          S_Y, lineage_status),
+    Out(<~E_BA, M_B>)
+  ]
+
+rule EstablishEndToEndKey_ConfirmB:
+  let
+    key_secret = ratchet_key(B, association_id, n, key_core)
+    S_Y = end_to_end_key_share(key_secret)
+    context = <A, B, 'KDH', n, PreKeyData_Y,
+               E_AB, E_BA, S_AB>
+    kappa_conf = confirmation_key(<S_Y, S_AB>)
+    M_B = mac(kappa_conf, <'ConfirmB', E_AB, E_BA>)
+    M_A = mac(kappa_conf, <'ConfirmA', E_AB, E_BA>)
+    kappa_end_to_end = end_to_end_key(<S_Y, S_AB>)
+  in
+  [
+    InitiatorSessionState(E_AB, A, B, 'KDH', association_id, n,
+          key_core, key_secret, S_Y, S_AB, PreKeyData_Y, read_status),
+    /* Public pairing makes these two inputs equivalent to In(<E_BA, M_B>). */
+    In(E_BA),
+    In(M_B)
+  ]
+  --[
+    InitiatorAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+              S_Y, context, kappa_end_to_end),
+    InitiatorSentM_A(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                 S_Y, context, M_A)
+  ]->
+  [
+    RevealableEndToEndKey('Initiator', A, B, 'KDH', association_id, n,
+                  context, kappa_end_to_end),
+    InitiatorCompletionRecord(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end),
+    Out(M_A)
+  ]
+
+rule EstablishEndToEndKey_ConfirmA:
+  let
+    context = <A, B, 'KDH', n, PreKeyData_Y,
+               E_AB, E_BA, S_AB>
+    kappa_conf = confirmation_key(<S_Y, S_AB>)
+    M_A = mac(kappa_conf, <'ConfirmA', E_AB, E_BA>)
+    kappa_end_to_end = end_to_end_key(<S_Y, S_AB>)
+  in
+  [
+    ResponderSessionState(A, B, 'KDH', association_id, n,
+          S_Y, S_AB, PreKeyData_Y, E_AB, E_BA, read_status),
+    In(M_A)
+  ]
+  --[
+    ResponderAccepted(E_AB, E_BA, A, B, 'KDH', association_id, n,
+              S_Y, context, kappa_end_to_end)
+  ]->
+  [
+    RevealableEndToEndKey('Responder', A, B, 'KDH', association_id, n,
+                  context, kappa_end_to_end),
+    ResponderCompletionRecord(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end)
+  ]
+
+/* Test markers */
+rule TestMatchingSessions:
+  [
+    InitiatorCompletionRecord(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end),
+    ResponderCompletionRecord(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end)
+  ]
+  --[
+    TestCompletedPair(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end)
+  ]->
+  [ ]
+
+rule TestInitiatorSession:
+  [
+    InitiatorCompletionRecord(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end)
+  ]
+  --[
+    TestInitiator(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end)
+  ]->
+  [ ]
+
+rule TestResponderSession:
+  [
+    ResponderCompletionRecord(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end)
+  ]
+  --[
+    TestResponder(E_AB, E_BA, A, B, 'KDH', association_id, n,
+                  S_Y, context, kappa_end_to_end)
+  ]->
+  [ ]

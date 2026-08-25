@@ -1,0 +1,1510 @@
+tactic: prekey_mac_release
+presort: C
+prio:
+    regex "contradiction" | regex "IH"
+prio:
+    regex ".*!KU.*mac\(association_mac_key.*"
+prio:
+    regex ".*!KU.*association_mac_key.*"
+prio:
+    regex "PreKeyDataReleased" | regex "AssociationMACKeyReleased"
+deprio:
+    regex "EndpointKeySecretRawState" | regex "EndpointKeySecretControlState"
+deprio:
+    regex "KDHKeySecretState" | regex "EndpointRatchetPosition" |
+    regex "CatchupChainToken"
+
+lemma known_prekey_mac_has_release_or_mac_key_leak
+  [reuse, use_induction, heuristic={prekey_mac_release}]:
+  "All A B association_id n static_mac_core #k.
+       KU(mac(association_mac_key(B, association_id, static_mac_core),
+             <A, 'KDH', n>)) @ #k
+     ==> (Ex #r.
+           PreKeyDataReleased(A, B, 'KDH', association_id, n,
+                 <A, 'KDH', n,
+                   mac(association_mac_key(B, association_id, static_mac_core),
+                       <A, 'KDH', n>)>,
+                 mac(association_mac_key(B, association_id, static_mac_core),
+                     <A, 'KDH', n>)) @ #r
+         & (#r < #k | #r = #k))
+       | (Ex owner #r.
+           AssociationMACKeyReleased(owner, B, 'KDH', association_id,
+                 association_mac_key(B, association_id, static_mac_core)) @ #r
+         & (#r < #k | #r = #k))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( !KU( mac(association_mac_key(B, association_id, static_mac_core),
+                  <A, 'KDH', n>)
+         ) @ #k )
+    case EndpointCatchupMatch_case_1
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_2
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_3
+    by contradiction
+  next
+    case EndpointCatchupMatch_case_4
+    by contradiction
+  next
+    case EstablishEndToEndKey_Init_case_1
+    solve( (last(#k))  ∥
+           (∃ #r.
+             (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                  <A, 'KDH', n,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+                                  >,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+           (∃ owner #r.
+             (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                         association_mac_key(B, association_id, static_mac_core)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #g )
+        case CreateEndpoint
+        solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+               ) ▶₁ #g )
+          case SetupAssociation
+          solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                    ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                    association_mac_key(B, association_id.1, static_mac_core), read_status.1,
+                                    lineage_status.1
+                 ) ▶₂ #vr.6 )
+            case GetPreKeyData
+            by solve( (#vr.5, 0) ~~> (#k, 0) )
+          next
+            case RevealKDHKeySecretState_case_1
+            by contradiction
+          next
+            case RevealKDHKeySecretState_case_2
+            by solve( (#vr.5, 0) ~~> (#k, 0) )
+          next
+            case SetupAssociation
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                 <A.1, 'KDH', n.1,
+                                  mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                      <A.1, 'KDH', n.1>)
+                                 >,
+                                 mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                     <A.1, 'KDH', n.1>)
+             ) @ #r )
+        case EstablishEndToEndKey_Init
+        by contradiction
+      next
+        case RevealPendingS_Y
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                        association_mac_key(B.1, association_id.1, static_mac_core.1)
+             ) @ #r )
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState
+        by contradiction
+      next
+        case RevealKDHKeySecretState
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_2
+    solve( (last(#k))  ∥
+           (∃ #r.
+             (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                  <A, 'KDH', n,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+                                  >,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+           (∃ owner #r.
+             (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                         association_mac_key(B, association_id, static_mac_core)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #g )
+        case CreateEndpoint
+        solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+               ) ▶₁ #g )
+          case SetupAssociation
+          solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                    ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                    association_mac_key(B, association_id.1, static_mac_core), read_status.1,
+                                    lineage_status.1
+                 ) ▶₂ #vr.8 )
+            case GetPreKeyData
+            by solve( (#vr.5, 0) ~~> (#k, 0) )
+          next
+            case RevealKDHKeySecretState_case_1
+            by contradiction
+          next
+            case RevealKDHKeySecretState_case_2
+            by solve( (#vr.5, 0) ~~> (#k, 0) )
+          next
+            case SetupAssociation
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                 <A.1, 'KDH', n.1,
+                                  mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                      <A.1, 'KDH', n.1>)
+                                 >,
+                                 mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                     <A.1, 'KDH', n.1>)
+             ) @ #r )
+        case EstablishEndToEndKey_Init
+        by contradiction
+      next
+        case RevealPendingS_Y
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                        association_mac_key(B.1, association_id.1, static_mac_core.1)
+             ) @ #r )
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState
+        by contradiction
+      next
+        case RevealKDHKeySecretState
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_3
+    by contradiction
+  next
+    case EstablishEndToEndKey_Init_case_4
+    by contradiction
+  next
+    case EstablishEndToEndKey_Init_case_5
+    solve( (last(#k))  ∥
+           (∃ #r.
+             (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                  <A, 'KDH', n,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+                                  >,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+           (∃ owner #r.
+             (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                         association_mac_key(B, association_id, static_mac_core)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #g )
+        case CreateEndpoint
+        solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+               ) ▶₁ #g )
+          case SetupAssociation
+          solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                    ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                    association_mac_key(B, association_id.1, static_mac_core), read_status.1,
+                                    lineage_status.1
+                 ) ▶₂ #vr.4 )
+            case GetPreKeyData
+            by solve( (#vr.3, 0) ~~> (#k, 0) )
+          next
+            case RevealKDHKeySecretState_case_1
+            by contradiction
+          next
+            case RevealKDHKeySecretState_case_2
+            by solve( (#vr.3, 0) ~~> (#k, 0) )
+          next
+            case SetupAssociation
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                 <A.1, 'KDH', n.1,
+                                  mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                      <A.1, 'KDH', n.1>)
+                                 >,
+                                 mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                     <A.1, 'KDH', n.1>)
+             ) @ #r )
+        case EstablishEndToEndKey_Init
+        by contradiction
+      next
+        case RevealPendingS_Y
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                        association_mac_key(B.1, association_id.1, static_mac_core.1)
+             ) @ #r )
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState
+        by contradiction
+      next
+        case RevealKDHKeySecretState
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_6
+    solve( (last(#k))  ∥
+           (∃ #r.
+             (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                  <A, 'KDH', n,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+                                  >,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+           (∃ owner #r.
+             (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                         association_mac_key(B, association_id, static_mac_core)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+      case case_1
+      solve( !Endpoint( ~A ) ▶₀ #g )
+        case CreateEndpoint
+        solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+               ) ▶₁ #g )
+          case SetupAssociation
+          solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                    ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                    association_mac_key(B, association_id.1, static_mac_core), read_status.1,
+                                    lineage_status.1
+                 ) ▶₂ #vr.6 )
+            case GetPreKeyData
+            by solve( (#vr.3, 0) ~~> (#k, 0) )
+          next
+            case RevealKDHKeySecretState_case_1
+            by contradiction
+          next
+            case RevealKDHKeySecretState_case_2
+            by solve( (#vr.3, 0) ~~> (#k, 0) )
+          next
+            case SetupAssociation
+            by contradiction
+          qed
+        qed
+      qed
+    next
+      case case_2
+      solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                 <A.1, 'KDH', n.1,
+                                  mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                      <A.1, 'KDH', n.1>)
+                                 >,
+                                 mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                     <A.1, 'KDH', n.1>)
+             ) @ #r )
+        case EstablishEndToEndKey_Init
+        by contradiction
+      next
+        case RevealPendingS_Y
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                        association_mac_key(B.1, association_id.1, static_mac_core.1)
+             ) @ #r )
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState
+        by contradiction
+      next
+        case RevealKDHKeySecretState
+        by contradiction
+      qed
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_7
+    by contradiction
+  next
+    case EstablishEndToEndKey_Init_case_8
+    by contradiction
+  next
+    case RevealPendingS_Y_case_1
+    solve( (last(#k))  ∥
+           (∃ #r.
+             (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                  <A, 'KDH', n,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+                                  >,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+           (∃ owner #r.
+             (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                         association_mac_key(B, association_id, static_mac_core)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+      case case_1
+      solve( KDHKeySecretState( 'KDH', B.1, association_id.1, n.1, key_core,
+                                ratchet_key(B.1, association_id.1, n.1, key_core), static_mac_core.1,
+                                association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                read_status, lineage_status
+             ) ▶₂ #vr.6 )
+        case GetPreKeyData
+        by solve( (#vr.4, 0) ~~> (#k, 0) )
+      next
+        case RevealKDHKeySecretState_case_1
+        by contradiction
+      next
+        case RevealKDHKeySecretState_case_2
+        by solve( (#vr.4, 0) ~~> (#k, 0) )
+      next
+        case SetupAssociation
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                 <A, 'KDH', n,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+                                 >,
+                                 mac(association_mac_key(B, association_id, static_mac_core),
+                                     <A, 'KDH', n>)
+             ) @ #r )
+        case EstablishEndToEndKey_Init
+        by contradiction
+      next
+        case RevealPendingS_Y
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                        association_mac_key(B, association_id, static_mac_core)
+             ) @ #r )
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState
+        by contradiction
+      next
+        case RevealKDHKeySecretState
+        by contradiction
+      qed
+    qed
+  next
+    case RevealPendingS_Y_case_2
+    by contradiction
+  next
+    case RevealPendingS_Y_case_3
+    solve( (last(#k))  ∥
+           (∃ #r.
+             (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                  <A, 'KDH', n,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+                                  >,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+           (∃ owner #r.
+             (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                         association_mac_key(B, association_id, static_mac_core)
+              ) @ #r)
+            ∧
+             (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+      case case_1
+      solve( KDHKeySecretState( 'KDH', B.1, association_id.1, n.1, key_core,
+                                ratchet_key(B.1, association_id.1, n.1, key_core), static_mac_core.1,
+                                association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                read_status, lineage_status
+             ) ▶₂ #vr.5 )
+        case GetPreKeyData
+        by solve( (#vr.3, 0) ~~> (#k, 0) )
+      next
+        case RevealKDHKeySecretState_case_1
+        by contradiction
+      next
+        case RevealKDHKeySecretState_case_2
+        by solve( (#vr.3, 0) ~~> (#k, 0) )
+      next
+        case SetupAssociation
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                 <A, 'KDH', n,
+                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                      <A, 'KDH', n>)
+                                 >,
+                                 mac(association_mac_key(B, association_id, static_mac_core),
+                                     <A, 'KDH', n>)
+             ) @ #r )
+        case EstablishEndToEndKey_Init
+        by contradiction
+      next
+        case RevealPendingS_Y
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                        association_mac_key(B, association_id, static_mac_core)
+             ) @ #r )
+        case RevealEndpointCatchupState
+        by contradiction
+      next
+        case RevealEndpointKeySecretState
+        by contradiction
+      next
+        case RevealKDHKeySecretState
+        by contradiction
+      qed
+    qed
+  next
+    case RevealPendingS_Y_case_4
+    by contradiction
+  next
+    case c_mac
+    solve( !KU( association_mac_key(B, association_id, static_mac_core)
+           ) @ #vk )
+      case EndpointCatchupMatch_case_1
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_2
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_3
+      by contradiction
+    next
+      case EndpointCatchupMatch_case_4
+      by contradiction
+    next
+      case EstablishEndToEndKey_Init_case_1
+      solve( (last(#k))  ∥
+             (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+        case case_1
+        solve( !Endpoint( ~A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                      ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                      association_mac_key(B, association_id.1, static_mac_core),
+                                      read_status.1, lineage_status.1
+                   ) ▶₂ #vr.6 )
+              case GetPreKeyData
+              by solve( (#vr.5, 0) ~~> (#vk, 0) )
+            next
+              case RevealKDHKeySecretState_case_1
+              by contradiction
+            next
+              case RevealKDHKeySecretState_case_2
+              by solve( (#vr.5, 0) ~~> (#vk, 0) )
+            next
+              case SetupAssociation
+              by contradiction
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                   <A.1, 'KDH', n.1,
+                                    mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                        <A.1, 'KDH', n.1>)
+                                   >,
+                                   mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                       <A.1, 'KDH', n.1>)
+               ) @ #r )
+          case EstablishEndToEndKey_Init
+          by contradiction
+        next
+          case RevealPendingS_Y
+          by contradiction
+        qed
+      next
+        case case_3
+        solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                          association_mac_key(B.1, association_id.1, static_mac_core.1)
+               ) @ #r )
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        next
+          case RevealKDHKeySecretState
+          by contradiction
+        qed
+      qed
+    next
+      case EstablishEndToEndKey_Init_case_2
+      solve( (last(#k))  ∥
+             (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+        case case_1
+        solve( !Endpoint( ~A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                      ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                      association_mac_key(B, association_id.1, static_mac_core),
+                                      read_status.1, lineage_status.1
+                   ) ▶₂ #vr.8 )
+              case GetPreKeyData
+              by solve( (#vr.5, 0) ~~> (#vk, 0) )
+            next
+              case RevealKDHKeySecretState_case_1
+              by contradiction
+            next
+              case RevealKDHKeySecretState_case_2
+              by solve( (#vr.5, 0) ~~> (#vk, 0) )
+            next
+              case SetupAssociation
+              by contradiction
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                   <A.1, 'KDH', n.1,
+                                    mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                        <A.1, 'KDH', n.1>)
+                                   >,
+                                   mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                       <A.1, 'KDH', n.1>)
+               ) @ #r )
+          case EstablishEndToEndKey_Init
+          by contradiction
+        next
+          case RevealPendingS_Y
+          by contradiction
+        qed
+      next
+        case case_3
+        solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                          association_mac_key(B.1, association_id.1, static_mac_core.1)
+               ) @ #r )
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        next
+          case RevealKDHKeySecretState
+          by contradiction
+        qed
+      qed
+    next
+      case EstablishEndToEndKey_Init_case_3
+      solve( (last(#k))  ∥
+             (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+        case case_1
+        solve( !Endpoint( ~A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                      ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                      association_mac_key(B, association_id.1, static_mac_core),
+                                      read_status.1, lineage_status.1
+                   ) ▶₂ #vr.4 )
+              case GetPreKeyData
+              by solve( (#vr.3, 0) ~~> (#vk, 0) )
+            next
+              case RevealKDHKeySecretState_case_1
+              by contradiction
+            next
+              case RevealKDHKeySecretState_case_2
+              by solve( (#vr.3, 0) ~~> (#vk, 0) )
+            next
+              case SetupAssociation
+              by contradiction
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                   <A.1, 'KDH', n.1,
+                                    mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                        <A.1, 'KDH', n.1>)
+                                   >,
+                                   mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                       <A.1, 'KDH', n.1>)
+               ) @ #r )
+          case EstablishEndToEndKey_Init
+          by contradiction
+        next
+          case RevealPendingS_Y
+          by contradiction
+        qed
+      next
+        case case_3
+        solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                          association_mac_key(B.1, association_id.1, static_mac_core.1)
+               ) @ #r )
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        next
+          case RevealKDHKeySecretState
+          by contradiction
+        qed
+      qed
+    next
+      case EstablishEndToEndKey_Init_case_4
+      solve( (last(#k))  ∥
+             (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+        case case_1
+        solve( !Endpoint( ~A ) ▶₀ #g )
+          case CreateEndpoint
+          solve( !EndpointKDHAssociation( ~A, 'KDH', requester_association_id
+                 ) ▶₁ #g )
+            case SetupAssociation
+            solve( KDHKeySecretState( 'KDH', B, association_id.1, n, key_core,
+                                      ratchet_key(B, association_id.1, n, key_core), static_mac_core,
+                                      association_mac_key(B, association_id.1, static_mac_core),
+                                      read_status.1, lineage_status.1
+                   ) ▶₂ #vr.6 )
+              case GetPreKeyData
+              by solve( (#vr.3, 0) ~~> (#vk, 0) )
+            next
+              case RevealKDHKeySecretState_case_1
+              by contradiction
+            next
+              case RevealKDHKeySecretState_case_2
+              by solve( (#vr.3, 0) ~~> (#vk, 0) )
+            next
+              case SetupAssociation
+              by contradiction
+            qed
+          qed
+        qed
+      next
+        case case_2
+        solve( PreKeyDataReleased( A.1, B.1, 'KDH', association_id.1, n.1,
+                                   <A.1, 'KDH', n.1,
+                                    mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                        <A.1, 'KDH', n.1>)
+                                   >,
+                                   mac(association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                       <A.1, 'KDH', n.1>)
+               ) @ #r )
+          case EstablishEndToEndKey_Init
+          by contradiction
+        next
+          case RevealPendingS_Y
+          by contradiction
+        qed
+      next
+        case case_3
+        solve( AssociationMACKeyReleased( owner, B.1, 'KDH', association_id.1,
+                                          association_mac_key(B.1, association_id.1, static_mac_core.1)
+               ) @ #r )
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        next
+          case RevealKDHKeySecretState
+          by contradiction
+        qed
+      qed
+    next
+      case RevealEndpointCatchupState
+      by contradiction
+    next
+      case RevealEndpointKeySecretState_case_1
+      by contradiction
+    next
+      case RevealEndpointKeySecretState_case_2
+      by contradiction
+    next
+      case RevealEndpointKeySecretState_case_3
+      by contradiction
+    next
+      case RevealEndpointKeySecretState_case_4
+      by contradiction
+    next
+      case RevealEndpointKeySecretState_case_5
+      by contradiction
+    next
+      case RevealEndpointKeySecretState_case_6
+      by contradiction
+    next
+      case RevealEndpointKeySecretState_case_7
+      by contradiction
+    next
+      case RevealKDHKeySecretState_case_1
+      by contradiction
+    next
+      case RevealKDHKeySecretState_case_2
+      by contradiction
+    next
+      case RevealPendingS_Y_case_1
+      solve( (last(#k))  ∥
+             (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+        case case_1
+        solve( KDHKeySecretState( 'KDH', B.1, association_id.1, n.1, key_core,
+                                  ratchet_key(B.1, association_id.1, n.1, key_core), static_mac_core.1,
+                                  association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                  read_status, lineage_status
+               ) ▶₂ #vr.6 )
+          case GetPreKeyData
+          by solve( (#vr.4, 0) ~~> (#vk, 0) )
+        next
+          case RevealKDHKeySecretState_case_1
+          by contradiction
+        next
+          case RevealKDHKeySecretState_case_2
+          by solve( (#vr.4, 0) ~~> (#vk, 0) )
+        next
+          case SetupAssociation
+          by contradiction
+        qed
+      next
+        case case_2
+        solve( PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                   <A, 'KDH', n,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                                   >,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+               ) @ #r )
+          case EstablishEndToEndKey_Init
+          by contradiction
+        next
+          case RevealPendingS_Y
+          by contradiction
+        qed
+      next
+        case case_3
+        solve( AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                          association_mac_key(B, association_id, static_mac_core)
+               ) @ #r )
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        next
+          case RevealKDHKeySecretState
+          by contradiction
+        qed
+      qed
+    next
+      case RevealPendingS_Y_case_2
+      solve( (last(#k))  ∥
+             (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                    <A, 'KDH', n,
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <A, 'KDH', n>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k))))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core)
+                ) @ #r)
+              ∧
+               (¬(last(#r))) ∧ (((#r < #k) ∨ (#r = #k)))) )
+        case case_1
+        solve( KDHKeySecretState( 'KDH', B.1, association_id.1, n.1, key_core,
+                                  ratchet_key(B.1, association_id.1, n.1, key_core), static_mac_core.1,
+                                  association_mac_key(B.1, association_id.1, static_mac_core.1),
+                                  read_status, lineage_status
+               ) ▶₂ #vr.5 )
+          case GetPreKeyData
+          by solve( (#vr.3, 0) ~~> (#vk, 0) )
+        next
+          case RevealKDHKeySecretState_case_1
+          by contradiction
+        next
+          case RevealKDHKeySecretState_case_2
+          by solve( (#vr.3, 0) ~~> (#vk, 0) )
+        next
+          case SetupAssociation
+          by contradiction
+        qed
+      next
+        case case_2
+        solve( PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                   <A, 'KDH', n,
+                                    mac(association_mac_key(B, association_id, static_mac_core),
+                                        <A, 'KDH', n>)
+                                   >,
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <A, 'KDH', n>)
+               ) @ #r )
+          case EstablishEndToEndKey_Init
+          by contradiction
+        next
+          case RevealPendingS_Y
+          by contradiction
+        qed
+      next
+        case case_3
+        solve( AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                          association_mac_key(B, association_id, static_mac_core)
+               ) @ #r )
+          case RevealEndpointCatchupState
+          by contradiction
+        next
+          case RevealEndpointKeySecretState
+          by contradiction
+        next
+          case RevealKDHKeySecretState
+          by contradiction
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma catchup_prekey_matches_start
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id m0 n static_mac_key
+       PreKeyData_Y_start M_start S_Y PreKeyData_Y_completion S_AB M_B #p #s.
+       ResponderCatchupStarted(E_AB, E_BA, A, B, 'KDH',
+             association_id, m0, n) @ #p
+     & ResponderInspectedPreKey(A, B, 'KDH', association_id, n,
+             static_mac_key, PreKeyData_Y_start, M_start) @ #p
+     & ResponderCatchupCompleted(E_AB, E_BA, A, B, 'KDH',
+             association_id, n) @ #s
+     & ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y,
+             <A, B, 'KDH', n, PreKeyData_Y_completion, E_AB, E_BA, S_AB>,
+             M_B) @ #s
+     & #p < #s
+     ==> PreKeyData_Y_completion = PreKeyData_Y_start"
+simplify
+solve( ResponderInspectedPreKey( A, B, 'KDH', association_id,
+                                 next_key_secret_counter(previous), static_mac_key.3, PreKeyData_Y_start,
+                                 M_start
+       ) @ #p )
+  case EstablishEndToEndKey_RespondCatchup
+  solve( ResponderSentM_B( E_AB, ~E_BA, A, B, 'KDH', association_id,
+                           next_key_secret_counter(previous), S_Y.1,
+                           <A, B, 'KDH', next_key_secret_counter(previous),
+                            PreKeyData_Y_completion, E_AB, ~E_BA, S_AB.3>,
+                           M_B
+         ) @ #s )
+    case EndpointCatchupMatch
+    by contradiction
+  qed
+qed
+
+lemma responder_send_has_checked_prekey
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #s.
+       ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y,
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             mac(confirmation_key(<S_Y, S_AB>),
+                 <'ConfirmB', E_AB, E_BA>)) @ #s
+     ==> Ex static_mac_key #p.
+           PreKeyData_Y =
+             <A, 'KDH', n,
+               mac(static_mac_key, <A, 'KDH', n>)>
+         & ResponderInspectedPreKey(A, B, 'KDH', association_id, n,
+               static_mac_key, PreKeyData_Y,
+               mac(static_mac_key, <A, 'KDH', n>)) @ #p
+         & (#p = #s
+           | (Ex m0.
+               ResponderCatchupStarted(E_AB, E_BA, A, B, 'KDH',
+                     association_id, m0, n) @ #p
+             & ResponderCatchupCompleted(E_AB, E_BA, A, B, 'KDH',
+                     association_id, n) @ #s
+             & #p < #s))"
+simplify
+solve( ResponderSentM_B( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                         <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                         mac(confirmation_key(<S_Y, S_AB>), <'ConfirmB', E_AB, E_BA>)
+       ) @ #s )
+  case EndpointCatchupMatch
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCached
+  by contradiction
+next
+  case EstablishEndToEndKey_RespondCurrent
+  by contradiction
+qed
+
+lemma prekey_release_follows_get_prekey_data [reuse, heuristic=I]:
+  "All A B association_id n PreKeyData_Y M #r.
+       PreKeyDataReleased(A, B, 'KDH', association_id, n,
+             PreKeyData_Y, M) @ #r
+     ==> Ex S_Y #g.
+           GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+                 S_Y, PreKeyData_Y) @ #g
+         & #g < #r"
+simplify
+solve( PreKeyDataReleased( A, B, 'KDH', association_id, n, PreKeyData_Y,
+                           M
+       ) @ #r )
+  case EstablishEndToEndKey_Init
+  by contradiction
+next
+  case RevealPendingS_Y
+  solve( !EndpointCorrupted( A ) ▶₀ #r )
+    case CorruptEndpoint
+    solve( PendingGetPreKeyData( ~A, B, 'KDH', association_id, n, key_core,
+                                 ratchet_key(B, association_id, n, key_core),
+                                 end_to_end_key_share(ratchet_key(B, association_id, n, key_core)),
+                                 <~A, 'KDH', n, M>, 'not_read'
+           ) ▶₁ #r )
+      case GetPreKeyData
+      by contradiction
+    qed
+  qed
+qed
+
+lemma released_mac_key_requires_corruption
+  [reuse, heuristic=I]:
+  "All owner B association_id static_mac_key #r.
+       AssociationMACKeyReleased(owner, B, 'KDH', association_id,
+             static_mac_key) @ #r
+     ==> (owner = 'KDH'
+         & Ex n leaked_key #c.
+             KDHKeySecretStateReadValue('KDH', B, association_id, n,
+                   leaked_key) @ #r
+           & CorruptKDH('KDH') @ #c
+           & #c < #r)
+       | (owner = 'Endpoint'
+         & Ex n leaked_key #c.
+             EndpointKeySecretStateReadValue(B, 'KDH', association_id, n,
+                   leaked_key) @ #r
+           & CorruptEndpoint(B) @ #c
+           & #c < #r)"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                    static_mac_key
+         ) @ #r )
+    case RevealEndpointCatchupState
+    solve( !EndpointCorrupted( B ) ▶₀ #r )
+      case CorruptEndpoint
+      by contradiction
+    qed
+  next
+    case RevealEndpointKeySecretState
+    solve( !EndpointCorrupted( B ) ▶₀ #r )
+      case CorruptEndpoint
+      by contradiction
+    qed
+  next
+    case RevealKDHKeySecretState
+    solve( !KDHCorrupted( 'KDH' ) ▶₀ #r )
+      case CorruptKDH
+      by contradiction
+    qed
+  qed
+qed
+
+lemma checked_prekey_has_release_or_mac_key_leak
+  [reuse, heuristic=s]:
+  "All A B association_id n static_mac_key #s.
+       ResponderInspectedPreKey(A, B, 'KDH', association_id, n,
+             static_mac_key,
+             <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>,
+             mac(static_mac_key, <A, 'KDH', n>)) @ #s
+     ==> (Ex #r.
+           PreKeyDataReleased(A, B, 'KDH', association_id, n,
+                 <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>,
+                 mac(static_mac_key, <A, 'KDH', n>)) @ #r
+         & #r < #s)
+       | (Ex owner #r.
+           AssociationMACKeyReleased(owner, B, 'KDH', association_id,
+                 static_mac_key) @ #r
+         & #r < #s)"
+simplify
+solve( ResponderInspectedPreKey( A, B, 'KDH', association_id, n,
+                                 static_mac_key, <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>,
+                                 mac(static_mac_key, <A, 'KDH', n>)
+       ) @ #s )
+  case EstablishEndToEndKey_RespondCached
+  solve( (∃ #r.
+           (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                <A, 'KDH', n,
+                                 mac(association_mac_key(B, association_id, static_mac_core),
+                                     <A, 'KDH', n>)
+                                >,
+                                mac(association_mac_key(B, association_id, static_mac_core),
+                                    <A, 'KDH', n>)
+            ) @ #r)
+          ∧
+           ((#r < #vk.9) ∨ (#r = #vk.9)))  ∥
+         (∃ owner #r.
+           (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                       association_mac_key(B, association_id, static_mac_core)
+            ) @ #r)
+          ∧
+           ((#r < #vk.9) ∨ (#r = #vk.9))) )
+    case case_1
+    solve( (#p = #s)  ∥
+           (∃ m0.
+             (ResponderCatchupStarted( E_AB.1, ~E_BA.1, A.1, B, 'KDH', association_id,
+                                       m0, n
+              ) @ #p) ∧
+             (ResponderCatchupCompleted( E_AB.1, ~E_BA.1, A.1, B, 'KDH',
+                                         association_id, n
+              ) @ #s)
+            ∧
+             #p < #s) )
+      case case_1
+      solve( (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n.1,
+                                    <A, 'KDH', n.1,
+                                     mac(association_mac_key(B, association_id, static_mac_core.1),
+                                         <A, 'KDH', n.1>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core.1),
+                                        <A, 'KDH', n.1>)
+                ) @ #r)
+              ∧
+               ((#r < #vk.16) ∨ (#r = #vk.16)))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core.1)
+                ) @ #r)
+              ∧
+               ((#r < #vk.16) ∨ (#r = #vk.16))) )
+        case case_1
+        solve( (#r < #vk.10)  ∥ (#r = #vk.10) )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case case_2
+        solve( (#r < #vk.10)  ∥ (#r = #vk.10) )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      qed
+    qed
+  next
+    case case_2
+    solve( (#p = #s)  ∥
+           (∃ m0.
+             (ResponderCatchupStarted( E_AB.1, ~E_BA.1, A.1, B, 'KDH', association_id,
+                                       m0, n
+              ) @ #p) ∧
+             (ResponderCatchupCompleted( E_AB.1, ~E_BA.1, A.1, B, 'KDH',
+                                         association_id, n
+              ) @ #s)
+            ∧
+             #p < #s) )
+      case case_1
+      solve( (∃ #r.
+               (PreKeyDataReleased( A, B, 'KDH', association_id, n.1,
+                                    <A, 'KDH', n.1,
+                                     mac(association_mac_key(B, association_id, static_mac_core.1),
+                                         <A, 'KDH', n.1>)
+                                    >,
+                                    mac(association_mac_key(B, association_id, static_mac_core.1),
+                                        <A, 'KDH', n.1>)
+                ) @ #r)
+              ∧
+               ((#r < #vk.16) ∨ (#r = #vk.16)))  ∥
+             (∃ owner #r.
+               (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                           association_mac_key(B, association_id, static_mac_core.1)
+                ) @ #r)
+              ∧
+               ((#r < #vk.16) ∨ (#r = #vk.16))) )
+        case case_1
+        solve( (#r.1 < #vk.10)  ∥ (#r.1 = #vk.10) )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      next
+        case case_2
+        solve( (#r < #vk.10)  ∥ (#r = #vk.10) )
+          case case_1
+          by contradiction
+        next
+          case case_2
+          by contradiction
+        qed
+      qed
+    qed
+  qed
+next
+  case EstablishEndToEndKey_RespondCatchup
+  solve( (∃ #r.
+           (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                <A, 'KDH', n,
+                                 mac(association_mac_key(B, association_id, static_mac_core),
+                                     <A, 'KDH', n>)
+                                >,
+                                mac(association_mac_key(B, association_id, static_mac_core),
+                                    <A, 'KDH', n>)
+            ) @ #r)
+          ∧
+           ((#r < #vk.8) ∨ (#r = #vk.8)))  ∥
+         (∃ owner #r.
+           (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                       association_mac_key(B, association_id, static_mac_core)
+            ) @ #r)
+          ∧
+           ((#r < #vk.8) ∨ (#r = #vk.8))) )
+    case case_1
+    solve( (#r < #vk.8)  ∥ (#r = #vk.8) )
+      case case_1
+      by contradiction
+    next
+      case case_2
+      by contradiction
+    qed
+  next
+    case case_2
+    solve( (#r < #vk.8)  ∥ (#r = #vk.8) )
+      case case_1
+      by contradiction
+    next
+      case case_2
+      by contradiction
+    qed
+  qed
+next
+  case EstablishEndToEndKey_RespondCurrent
+  solve( (∃ #r.
+           (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                <A, 'KDH', n,
+                                 mac(association_mac_key(B, association_id, static_mac_core),
+                                     <A, 'KDH', n>)
+                                >,
+                                mac(association_mac_key(B, association_id, static_mac_core),
+                                    <A, 'KDH', n>)
+            ) @ #r)
+          ∧
+           ((#r < #vk.8) ∨ (#r = #vk.8)))  ∥
+         (∃ owner #r.
+           (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                       association_mac_key(B, association_id, static_mac_core)
+            ) @ #r)
+          ∧
+           ((#r < #vk.8) ∨ (#r = #vk.8))) )
+    case case_1
+    solve( (#p = #s)  ∥
+           (∃ m0.
+             (ResponderCatchupStarted( E_AB, ~E_BA, A, B, 'KDH', association_id, m0, n
+              ) @ #p) ∧
+             (ResponderCatchupCompleted( E_AB, ~E_BA, A, B, 'KDH', association_id, n
+              ) @ #s)
+            ∧
+             #p < #s) )
+      case case_1
+      solve( (#r < #vk.8)  ∥ (#r = #vk.8) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    qed
+  next
+    case case_2
+    solve( (#p = #s)  ∥
+           (∃ m0.
+             (ResponderCatchupStarted( E_AB, ~E_BA, A, B, 'KDH', association_id, m0, n
+              ) @ #p) ∧
+             (ResponderCatchupCompleted( E_AB, ~E_BA, A, B, 'KDH', association_id, n
+              ) @ #s)
+            ∧
+             #p < #s) )
+      case case_1
+      solve( (#r < #vk.8)  ∥ (#r = #vk.8) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    qed
+  qed
+qed
+
+lemma responder_prekey_issued_or_mac_key_leak
+  [reuse, heuristic=I]:
+  "All E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #s.
+       ResponderSentM_B(E_AB, E_BA, A, B, 'KDH', association_id, n,
+             S_Y,
+             <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+             mac(confirmation_key(<S_Y, S_AB>),
+                 <'ConfirmB', E_AB, E_BA>)) @ #s
+     ==> (Ex S_Y_issued #g.
+           GetPreKeyDataCompleted(A, B, 'KDH', association_id, n,
+                 S_Y_issued, PreKeyData_Y) @ #g
+         & #g < #s)
+       | (Ex static_mac_key m leaked_key #r #c.
+           PreKeyData_Y =
+             <A, 'KDH', n,
+               mac(static_mac_key, <A, 'KDH', n>)>
+         & KDHKeySecretStateReadValue('KDH', B, association_id, m,
+               leaked_key) @ #r
+         & CorruptKDH('KDH') @ #c
+         & #c < #r
+         & #r < #s)
+       | (Ex static_mac_key m leaked_key #r #c.
+           PreKeyData_Y =
+             <A, 'KDH', n,
+               mac(static_mac_key, <A, 'KDH', n>)>
+         & EndpointKeySecretStateReadValue(B, 'KDH', association_id, m,
+               leaked_key) @ #r
+         & CorruptEndpoint(B) @ #c
+         & #c < #r
+         & #r < #s)"
+simplify
+solve( (#p = #s)  ∥
+       (∃ m0.
+         (ResponderCatchupStarted( E_AB, E_BA, A, B, 'KDH', association_id,
+                                   m0, n
+          ) @ #p) ∧
+         (ResponderCatchupCompleted( E_AB, E_BA, A, B, 'KDH',
+                                     association_id, n
+          ) @ #s)
+        ∧
+         #p < #s) )
+  case case_1
+  solve( (∃ #r.
+           (PreKeyDataReleased( A, B, 'KDH', association_id, n,
+                                <A, 'KDH', n, mac(static_mac_key, <A, 'KDH', n>)>,
+                                mac(static_mac_key, <A, 'KDH', n>)
+            ) @ #r)
+          ∧
+           #r < #p)  ∥
+         (∃ owner #r.
+           (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                       static_mac_key
+            ) @ #r)
+          ∧
+           #r < #p) )
+    case case_1
+    by contradiction
+  next
+    case case_2
+    solve( ((owner = 'KDH') ∧
+            (∃ n leaked_key #c.
+              (KDHKeySecretStateReadValue( 'KDH', B, association_id, n,
+                                           leaked_key
+               ) @ #r) ∧
+              (CorruptKDH( 'KDH' ) @ #c)
+             ∧
+              #c < #r))  ∥
+           ((owner = 'Endpoint') ∧
+            (∃ n leaked_key #c.
+              (EndpointKeySecretStateReadValue( B, 'KDH', association_id, n,
+                                                leaked_key
+               ) @ #r) ∧
+              (CorruptEndpoint( B ) @ #c)
+             ∧
+              #c < #r)) )
+      case case_1
+      by contradiction
+    next
+      case case_2
+      by contradiction
+    qed
+  qed
+next
+  case case_2
+  solve( (∃ #r.
+           (PreKeyDataReleased( A, B, 'KDH', association_id,
+                                next_key_secret_counter(previous),
+                                <A, 'KDH', next_key_secret_counter(previous),
+                                 mac(association_mac_key(B, association_id, static_mac_core),
+                                     <A, 'KDH', next_key_secret_counter(previous)>)
+                                >,
+                                mac(association_mac_key(B, association_id, static_mac_core),
+                                    <A, 'KDH', next_key_secret_counter(previous)>)
+            ) @ #r)
+          ∧
+           #r < #p)  ∥
+         (∃ owner #r.
+           (AssociationMACKeyReleased( owner, B, 'KDH', association_id,
+                                       association_mac_key(B, association_id, static_mac_core)
+            ) @ #r)
+          ∧
+           #r < #p) )
+    case case_1
+    by contradiction
+  next
+    case case_2
+    solve( ((owner = 'KDH') ∧
+            (∃ n leaked_key #c.
+              (KDHKeySecretStateReadValue( 'KDH', B, association_id, n,
+                                           leaked_key
+               ) @ #r) ∧
+              (CorruptKDH( 'KDH' ) @ #c)
+             ∧
+              #c < #r))  ∥
+           ((owner = 'Endpoint') ∧
+            (∃ n leaked_key #c.
+              (EndpointKeySecretStateReadValue( B, 'KDH', association_id, n,
+                                                leaked_key
+               ) @ #r) ∧
+              (CorruptEndpoint( B ) @ #c)
+             ∧
+              #c < #r)) )
+      case case_1
+      by contradiction
+    next
+      case case_2
+      by contradiction
+    qed
+  qed
+qed

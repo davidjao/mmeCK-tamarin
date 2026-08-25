@@ -1,0 +1,112 @@
+lemma test_initiator_has_accept [reuse, sources, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y context key #t.
+    (TestInitiator( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y, context,
+                    key
+     ) @ #t) ⇒
+    (∃ #a.
+      (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                          context, key
+       ) @ #a) ∧
+      (#a < #t))"
+simplify
+solve( InitiatorCompletionRecord( E_AB, E_BA, A, B, 'KDH',
+                                  association_id, n, S_Y, context, key
+       ) ▶₀ #t )
+  case EstablishEndToEndKey_ConfirmB_case_1
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmB_case_2
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmB_case_3
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmB_case_4
+  by contradiction
+qed
+
+lemma test_responder_has_accept [reuse, sources, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y context key #t.
+    (TestResponder( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y, context,
+                    key
+     ) @ #t) ⇒
+    (∃ #b.
+      (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                          context, key
+       ) @ #b) ∧
+      (#b < #t))"
+simplify
+solve( ResponderCompletionRecord( E_AB, E_BA, A, B, 'KDH',
+                                  association_id, n, S_Y, context, key
+       ) ▶₀ #t )
+  case EstablishEndToEndKey_ConfirmA_case_01
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_02
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_03
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_04
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_05
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_06
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_07
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_08
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_09
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_10
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_11
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_12
+  by contradiction
+next
+  case EstablishEndToEndKey_ConfirmA_case_13
+  by contradiction
+qed
+
+lemma test_initiator_has_prekey [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #t.
+    (TestInitiator( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                    <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                    end_to_end_key(<S_Y, S_AB>)
+     ) @ #t) ⇒
+    (∃ #g.
+      (GetPreKeyDataCompleted( A, B, 'KDH', association_id, n, S_Y,
+                               PreKeyData_Y
+       ) @ #g) ∧
+      (#g < #t))"
+simplify
+by contradiction
+
+lemma test_responder_has_endpoint_use [reuse, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n S_Y S_AB PreKeyData_Y #t.
+    (TestResponder( E_AB, E_BA, A, B, 'KDH', association_id, n, S_Y,
+                    <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                    end_to_end_key(<S_Y, S_AB>)
+     ) @ #t) ⇒
+    (∃ key_secret lineage_status #s.
+      (EndpointKeySecretUsed( B, 'KDH', association_id, n, key_secret, S_Y,
+                              lineage_status
+       ) @ #s) ∧
+      (#s < #t))"
+simplify
+by contradiction

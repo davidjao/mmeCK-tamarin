@@ -1,0 +1,112 @@
+tactic: cache_position_uniqueness
+presort: C
+prio:
+    regex "contradiction" | regex "IH"
+prio:
+    regex "last\(" | regex "#.*<.*#"
+prio:
+    regex "EndpointKeySecretRolled" | regex "EndpointCachedShareCreated"
+prio:
+    regex "EndpointRatchetPosition"
+deprio:
+    regex "EndpointKeySecretRawState"
+deprio:
+    regex "EndpointKeySecretControlState"
+deprio:
+    regex "EndpointCachedShare"
+deprio:
+    regex "ResponderSessionState"
+deprio:
+    regex "InitiatorSessionState"
+deprio:
+    regex "PendingGetPreKeyData"
+deprio:
+    regex "!KU"
+
+lemma endpoint_ratchet_roll_at_most_once
+  [reuse, use_induction, heuristic={cache_position_uniqueness}]:
+  "All B association_id counter next1 next2 #i #j.
+       EndpointKeySecretRolled(B, 'KDH', association_id,
+           counter, next1) @ #i
+     & EndpointKeySecretRolled(B, 'KDH', association_id,
+           counter, next2) @ #j
+     & #i < #j
+     ==> F"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( EndpointKeySecretRolled( B, 'KDH', association_id, counter,
+                                  next2
+         ) @ #j )
+    case EndpointCatchupCacheStep
+    solve( EndpointKeySecretRolled( B, 'KDH', association_id, counter,
+                                    next1
+           ) @ #i )
+      case EndpointCatchupCacheStep
+      by contradiction
+    qed
+  next
+    case EndpointCatchupMatch
+    solve( EndpointKeySecretRolled( B, 'KDH', association_id, counter,
+                                    next1
+           ) @ #i )
+      case EndpointCatchupMatch
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( EndpointKeySecretRolled( B, 'KDH', association_id, counter,
+                                    next1
+           ) @ #i )
+      case EstablishEndToEndKey_RespondCurrent
+      by contradiction
+    qed
+  qed
+qed
+
+lemma endpoint_ratchet_roll_time_unique
+  [reuse, heuristic={cache_position_uniqueness}]:
+  "All B association_id counter next1 next2 #i #j.
+       EndpointKeySecretRolled(B, 'KDH', association_id,
+           counter, next1) @ #i
+     & EndpointKeySecretRolled(B, 'KDH', association_id,
+           counter, next2) @ #j
+     ==> #i = #j"
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  by contradiction
+next
+  case case_2
+  by contradiction
+qed
+
+lemma cache_creation_cannot_repeat_later
+  [reuse, use_induction, heuristic={cache_position_uniqueness}]:
+  "All B association_id counter S_Y1 S_Y2 lineage1 lineage2 #i #j.
+       EndpointCachedShareCreated(B, 'KDH', association_id, counter,
+           S_Y1, lineage1) @ #i
+     & EndpointCachedShareCreated(B, 'KDH', association_id, counter,
+           S_Y2, lineage2) @ #j
+     & #i < #j
+     ==> F"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  by contradiction
+qed
+
+lemma cache_creation_time_unique
+  [reuse, heuristic={cache_position_uniqueness}]:
+  "All B association_id counter S_Y1 S_Y2 lineage1 lineage2 #i #j.
+       EndpointCachedShareCreated(B, 'KDH', association_id, counter,
+           S_Y1, lineage1) @ #i
+     & EndpointCachedShareCreated(B, 'KDH', association_id, counter,
+           S_Y2, lineage2) @ #j
+     ==> #i = #j"
+simplify
+by contradiction

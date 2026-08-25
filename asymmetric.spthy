@@ -1,0 +1,372 @@
+theory asymmetric
+
+/*
+  Asymmetric part of the mmKES protocol: a HYBRID Authenticated Key Exchange
+  built from two independent two-move AKEs -- a classical one (AKE_C) and a
+  post-quantum one (AKE_PQ) -- whose session keys are combined with a KDF
+  ("AKE-then-KDF").  Each underlying AKE is the same black-box, eCK-style AKE
+  modelled in AKE_eCK.spthy; here everything is simply DOUBLED (a _C copy and a
+  _PQ copy), and the two resulting key shares k_C, k_PQ are fed into
+  KDF(<k_C, k_PQ>, 'EndToEndKey') to produce the end-to-end session key.
+
+  The hybrid combiner's point is that eCK security holds as long as AT LEAST ONE
+  of the two AKEs is uncompromised: the adversary can only learn the end-to-end
+  key if its reveal queries make the test session unfresh for BOTH AKE_C AND
+  AKE_PQ.  Accordingly eCK_key_secrecy's conclusion is a CONJUNCTION of two
+  per-AKE conditions, each identical in shape to the single-AKE lemma in
+  AKE_eCK.spthy.
+
+  The adversary controls the network (In/Out) and, per session or party, may
+  reveal session-key shares (SessionKeyReveal_*), long-term keys
+  (LongTermKeyReveal_*) and ephemeral randomness (EphemeralReveal_*),
+  independently for each of the two AKEs.
+
+  Naming conventions (a _C / _PQ suffix selects the classical / post-quantum AKE):
+    - pub_C_I / pub_PQ_I, pub_C_R / pub_PQ_R : the initiator's / responder's
+      PUBLIC protocol messages.  Each message keeps the SAME name whether sent or
+      received (the responder's input is pub_*_I; the initiator's input pub_*_R).
+    - eph_C / eph_PQ        : the initiator's EPHEMERAL secrets (derived, local).
+    - rand_C_I/rand_C_R, rand_PQ_I/rand_PQ_R : per-session ephemeral RANDOMNESS
+      ("coins").  This is what EphemeralReveal_* leaks (NOT the eph_* values).
+    - k_C / k_PQ            : a single AKE's session-key SHARE; sessionKey_* is
+      the combined end-to-end key KDF(<k_C, k_PQ>, ...).
+    - sk_*_* / pk_*_*       : long-term secret / public keys.
+    - $I / $R               : the initiator / responder ROLES, used inside rules.
+    - A / B (and generic $A) : ARBITRARY parties, used where the role is
+      irrelevant -- key generation, the reveal rules, and eCK_key_secrecy (there A
+      is the test session's owner and B its intended peer).
+*/
+
+begin
+
+functions: 
+  /*
+    Classical AKE (AKE_C) signature -- a black-box two-move AKE, the same shape as
+    the AKE in AKE_eCK.spthy.  pub_C_I is the initiator's public message, pub_C_R
+    the responder's public reply, eph_C the initiator's ephemeral secret, and k_C
+    the resulting per-AKE key share.
+  */
+  AKE_C_pk/1,        // AKE_C_pk(sk) -> pk : public key from long-term secret.
+  AKE_C_Init_pub/3,  // AKE_C_Init_pub(sk_I, pk_R, rand_I) -> pub_C_I : initiator's public message.
+  AKE_C_Init_eph/3,  // AKE_C_Init_eph(sk_I, pk_R, rand_I) -> eph_C : initiator's ephemeral secret.
+  AKE_C_Resp_pub/4,  // AKE_C_Resp_pub(sk_R, pk_I, pub_C_I, rand_R) -> pub_C_R : responder's public reply.
+  AKE_C_Resp_k/4,    // AKE_C_Resp_k(sk_R, pk_I, pub_C_I, rand_R) -> k_C : responder's key share.
+  AKE_C_Init_k/4,    // AKE_C_Init_k(sk_I, pk_R, eph_C, pub_C_R) -> k_C : initiator's key share.
+
+  /* Post-quantum AKE (AKE_PQ) -- identical signature to AKE_C, with its own
+     independent function symbols (so the two AKEs share no structure). */
+  AKE_PQ_pk/1, 
+  AKE_PQ_Init_pub/3, 
+  AKE_PQ_Init_eph/3, 
+  AKE_PQ_Resp_pub/4, 
+  AKE_PQ_Resp_k/4, 
+  AKE_PQ_Init_k/4,
+  
+  /* Key-derivation function combining the two key shares:
+     KDF(<k_C, k_PQ>, label) -> end-to-end session key. */
+  KDF/2
+
+/* Each party registers a single long-term key pair (no key re-registration). */
+restriction long_term_key: "All #i #j A.  RegKey(A) @ i & RegKey(A) @ j ==> #i = #j"
+
+equations:
+  /*
+    Correctness of the two underlying AKEs (one equation each).  When the
+    responder's reply pub_R was honestly produced from the initiator's message
+    pub_I, the initiator's *_Init_k computation equals the responder's *_Resp_k
+    key share, so matching honest sessions agree on each share (and therefore on
+    the KDF output).
+
+    Note: these correctness equations are NOT subterm-convergent (the RHS
+    *_Resp_k is not a subterm of the LHS *_Init_k), so Tamarin prints a "Subterm
+    Convergence Warning".  That warning is expected and benign here -- the
+    equations do have the finite variant property, the theory closes, and all
+    lemmas verify.
+  */
+  AKE_C_Init_k(sk_I, AKE_C_pk(sk_R), AKE_C_Init_eph(sk_I, AKE_C_pk(sk_R), rand_I), AKE_C_Resp_pub(sk_R, AKE_C_pk(sk_I), AKE_C_Init_pub(sk_I, AKE_C_pk(sk_R), rand_I), rand_R)) = AKE_C_Resp_k(sk_R, AKE_C_pk(sk_I), AKE_C_Init_pub(sk_I, AKE_C_pk(sk_R), rand_I), rand_R),
+
+  AKE_PQ_Init_k(sk_I, AKE_PQ_pk(sk_R), AKE_PQ_Init_eph(sk_I, AKE_PQ_pk(sk_R), rand_I), AKE_PQ_Resp_pub(sk_R, AKE_PQ_pk(sk_I), AKE_PQ_Init_pub(sk_I, AKE_PQ_pk(sk_R), rand_I), rand_R)) = AKE_PQ_Resp_k(sk_R, AKE_PQ_pk(sk_I), AKE_PQ_Init_pub(sk_I, AKE_PQ_pk(sk_R), rand_I), rand_R)
+
+/*
+  Register party $A's long-term key pairs -- ONE per AKE.  Generates fresh
+  secrets ~sk_C_A (classical) and ~sk_PQ_A (post-quantum), derives both public
+  keys, stores all four as persistent facts (!Sk_C, !Sk_PQ, !Pk_C, !Pk_PQ), and
+  publishes the two public keys.  RegKey($A) marks registration (the
+  long_term_key restriction forbids registering twice).
+*/
+rule GenerateLongTermKey:
+   let 
+     pk_C_A = AKE_C_pk(~sk_C_A)
+     pk_PQ_A = AKE_PQ_pk(~sk_PQ_A)
+   in
+   [Fr(~sk_C_A), Fr(~sk_PQ_A)] 
+   --[ RegKey($A) ]->
+   [
+    !Sk_C($A, ~sk_C_A), 
+    !Sk_PQ($A, ~sk_PQ_A), 
+    !Pk_C($A, pk_C_A), 
+    !Pk_PQ($A, pk_PQ_A), 
+    Out(<pk_C_A, pk_PQ_A>)
+   ]
+
+/*
+  Initiator, first move.  Party $I opens a session (fresh id ~sId) towards $R,
+  running BOTH AKEs in parallel with independent fresh randomness ~rand_C_I /
+  ~rand_PQ_I.  It computes each AKE's ephemeral secret (eph_C, eph_PQ) and public
+  message (pub_C_I, pub_PQ_I), keeps the ephemerals in InitiatorState for the
+  second move, exposes the randomness via !Ephemeral_C / !Ephemeral_PQ (so the
+  EphemeralReveal_* queries can leak it), and sends both public messages.
+*/
+rule Init_1:
+  let 
+    eph_C = AKE_C_Init_eph(~sk_C_I, pk_C_R, ~rand_C_I)
+    pub_C_I = AKE_C_Init_pub(~sk_C_I, pk_C_R, ~rand_C_I) 
+    eph_PQ = AKE_PQ_Init_eph(~sk_PQ_I, pk_PQ_R, ~rand_PQ_I)
+    pub_PQ_I = AKE_PQ_Init_pub(~sk_PQ_I, pk_PQ_R, ~rand_PQ_I) 
+  in
+    [
+      Fr(~sId), 
+      Fr(~rand_C_I), 
+      Fr(~rand_PQ_I), 
+      !Sk_C($I, ~sk_C_I), 
+      !Sk_PQ($I, ~sk_PQ_I), 
+      !Pk_C($R, pk_C_R), 
+      !Pk_PQ($R, pk_PQ_R)
+    ] 
+  -->
+    [
+    !Ephemeral_C(~sId, ~rand_C_I),
+    !Ephemeral_PQ(~sId, ~rand_PQ_I),
+    InitiatorState(~sId, $I, $R, eph_C, eph_PQ), 
+    Out(<pub_C_I, pub_PQ_I>)
+    ]
+
+/*
+  Initiator, second move.  On receiving the responder's two replies
+  <pub_C_R, pub_PQ_R>, $I derives each AKE's key share (k_C_I via AKE_C_Init_k,
+  k_PQ_I via AKE_PQ_Init_k) and combines them into the end-to-end session key
+  sessionKey_I = KDF(<k_C_I, k_PQ_I>, 'EndToEndKey'), then ACCEPTS.  SessionInfo_*
+  record this session's own ('Init') transcript for each AKE; MatchingSession_*
+  record the partner ('Resp') transcripts it expects to be matched with.  The
+  per-AKE shares are stored in !SessionKeyShare_* for the SessionKeyReveal_*
+  queries.
+*/
+rule Init_2:
+  let 
+    pub_C_I = AKE_C_Init_pub(~sk_C_I, pk_C_R, ~rand_C_I) 
+    pub_PQ_I = AKE_PQ_Init_pub(~sk_PQ_I, pk_PQ_R, ~rand_PQ_I) 
+    k_C_I = AKE_C_Init_k(~sk_C_I, pk_C_R, eph_C, pub_C_R)
+    k_PQ_I = AKE_PQ_Init_k(~sk_PQ_I, pk_PQ_R, eph_PQ, pub_PQ_R)
+    sessionKey_I = KDF(<k_C_I, k_PQ_I>, 'EndToEndKey')
+  in
+    [
+      InitiatorState(~sId, $I, $R, eph_C, eph_PQ),
+      !Sk_C($I, ~sk_C_I),
+      !Sk_PQ($I, ~sk_PQ_I),
+      !Pk_C($R, pk_C_R),
+      !Pk_PQ($R, pk_PQ_R),
+      !Ephemeral_C(~sId, ~rand_C_I), 
+      !Ephemeral_PQ(~sId, ~rand_PQ_I), 
+      In(<pub_C_R, pub_PQ_R>)
+    ]
+  --[
+      Accept(~sId, $I, $R, sessionKey_I),
+      SessionInfo_C(~sId, <'Init', $I, $R, pub_C_I, pub_C_R>),
+      SessionInfo_PQ(~sId, <'Init', $I, $R, pub_PQ_I, pub_PQ_R>),
+      MatchingSession_C(~sId, <'Resp', $R, $I, pub_C_I, pub_C_R>),
+      MatchingSession_PQ(~sId, <'Resp', $R, $I, pub_PQ_I, pub_PQ_R>)
+    ]->
+    [
+      !SessionKeyShare_C(~sId, k_C_I),
+      !SessionKeyShare_PQ(~sId, k_PQ_I)
+    ]
+
+/*
+  Responder (single move), running both AKEs.  On receiving the initiator's
+  messages <pub_C_I, pub_PQ_I>, party $R picks fresh randomness per AKE, computes
+  each public reply (pub_C_R, pub_PQ_R) and key share (k_C_R, k_PQ_R), combines
+  the shares into sessionKey_R = KDF(<k_C_R, k_PQ_R>, 'EndToEndKey'), ACCEPTS, and
+  sends both replies.  As on the initiator side, SessionInfo_* are this session's
+  own ('Resp') transcripts and MatchingSession_* the ('Init') transcripts it
+  expects; randomness and shares are exposed via !Ephemeral_* / !SessionKeyShare_*
+  for the reveal queries.
+*/
+rule Resp_1:
+  let
+    k_C_R = AKE_C_Resp_k(~sk_C_R, pk_C_I, pub_C_I, ~rand_C_R)
+    k_PQ_R = AKE_PQ_Resp_k(~sk_PQ_R, pk_PQ_I, pub_PQ_I, ~rand_PQ_R)
+    pub_C_R = AKE_C_Resp_pub(~sk_C_R, pk_C_I, pub_C_I, ~rand_C_R)
+    pub_PQ_R = AKE_PQ_Resp_pub(~sk_PQ_R, pk_PQ_I, pub_PQ_I, ~rand_PQ_R)
+    sessionKey_R = KDF(<k_C_R, k_PQ_R>, 'EndToEndKey')
+  in
+    [
+      Fr(~sId), 
+      Fr(~rand_C_R), 
+      Fr(~rand_PQ_R), 
+      !Sk_C($R, ~sk_C_R), 
+      !Sk_PQ($R, ~sk_PQ_R), 
+      !Pk_C($I, pk_C_I), 
+      !Pk_PQ($I, pk_PQ_I), 
+      In(<pub_C_I, pub_PQ_I>)
+    ]
+  --[
+      Accept(~sId, $R, $I, sessionKey_R), 
+      SessionInfo_C(~sId, <'Resp', $R, $I, pub_C_I, pub_C_R>),
+      SessionInfo_PQ(~sId, <'Resp', $R, $I, pub_PQ_I, pub_PQ_R>),
+      MatchingSession_C(~sId, <'Init', $I, $R, pub_C_I, pub_C_R>),
+      MatchingSession_PQ(~sId, <'Init', $I, $R, pub_PQ_I, pub_PQ_R>)
+    ]->
+    [
+      !Ephemeral_C(~sId, ~rand_C_R),
+      !Ephemeral_PQ(~sId, ~rand_PQ_R),
+      !SessionKeyShare_C(~sId, k_C_R), 
+      !SessionKeyShare_PQ(~sId, k_PQ_R), 
+      Out(<pub_C_R, pub_PQ_R>)
+    ]
+
+/*
+  eCK adversary reveal queries, provided SEPARATELY for each AKE (a _C and a _PQ
+  variant of each).  Each leaks the corresponding secret to the adversary and
+  logs an action fact; eCK_key_secrecy uses these to decide freshness per AKE.
+  The hybrid point: revealing only the _C secrets, or only the _PQ secrets, is
+  not enough -- the test session must become unfresh for BOTH AKEs.
+*/
+
+/* Reveal the classical key share of a completed session. */
+rule SessionKeyReveal_C: 
+    [!SessionKeyShare_C(sId, k_C)] --[SessionKeyShareRev_C(sId)]-> [Out(k_C)]
+
+/* Reveal the post-quantum key share of a completed session. */
+rule SessionKeyReveal_PQ: 
+    [!SessionKeyShare_PQ(sId, k_PQ)] --[SessionKeyShareRev_PQ(sId)]-> [Out(k_PQ)]
+
+/* Reveal a party's classical long-term secret key. */
+rule LongTermKeyReveal_C:
+    [ !Sk_C($A, sk_C) ] --[ LongTermKeyRev_C($A) ]-> [ Out(sk_C) ]
+
+/* Reveal a party's post-quantum long-term secret key. */
+rule LongTermKeyReveal_PQ:
+    [ !Sk_PQ($A, sk_PQ) ] --[ LongTermKeyRev_PQ($A) ]-> [ Out(sk_PQ) ]
+
+/* Reveal a session's classical ephemeral randomness (the coins used for AKE_C). */
+rule EphemeralReveal_C: 
+    [ !Ephemeral_C(sId, rand_C) ] --[ EphemeralRev_C(sId) ]-> [ Out(rand_C) ]
+
+/* Reveal a session's post-quantum ephemeral randomness (the coins used for AKE_PQ). */
+rule EphemeralReveal_PQ: 
+    [ !Ephemeral_PQ(sId, rand_PQ) ] --[ EphemeralRev_PQ(sId) ]-> [ Out(rand_PQ) ]
+
+
+/*
+  Correctness.  A pair of completed matching sessions -- the initiator's and
+  responder's recorded SessionInfo transcripts agree for BOTH AKEs -- derive the
+  same end-to-end session key.  Relies on the AKE correctness equations and the
+  single-key-pair restriction.
+*/
+lemma session_key_correctness:
+// Try commenting out the equations section above or one key pair condition below,
+// the proof will fail as expected.
+  "
+    All I R sId_I sId_R k_I k_R pub_C_I pub_PQ_I pub_C_R pub_PQ_R #i1 #i2 #i3 #i4 #i5 #i6
+    .
+    // If there exists a pair of completed matching sessions,
+    Accept(sId_I, I, R, k_I) @ #i1
+    & Accept(sId_R, R, I, k_R) @ #i2
+    & SessionInfo_C(sId_I, <'Init', I, R, pub_C_I, pub_C_R>) @ #i3
+    & SessionInfo_PQ(sId_I, <'Init', I, R, pub_PQ_I, pub_PQ_R>) @ #i4
+    & SessionInfo_C(sId_R, <'Resp', R, I, pub_C_I, pub_C_R>) @ #i5
+    & SessionInfo_PQ(sId_R, <'Resp', R, I, pub_PQ_I, pub_PQ_R>) @ #i6
+    ==>
+     //then the pair of matching sessions must have the same key
+    k_I = k_R
+  "
+
+/*
+  eCK key secrecy (the main security theorem) for the hybrid AKE.  If the
+  adversary knows the end-to-end key of any accepted "Test" session, then it must
+  have issued reveal queries that make Test unfresh for BOTH underlying AKEs at
+  once -- so the conclusion is a CONJUNCTION (AKE_C-conditions) & (AKE_PQ-
+  conditions).  Each conjunct is exactly the single-AKE eCK freshness
+  characterisation from AKE_eCK.spthy (disjuncts 1a/1b/2/3).  Contrapositively, if
+  even one AKE stays fresh, the end-to-end key remains secret.  Here A is the
+  test session's owner and B its intended peer.
+*/
+lemma eCK_key_secrecy:
+  /* 
+   * If there exists a Test session whose key k is known to the
+   * adversary, then...
+   */
+  "
+    All sId_Test A B sessionKey #i1 #i2.
+    Accept(sId_Test, A, B, sessionKey) @ #i1 & K( sessionKey ) @ #i2 ==> 
+    /* ... the adversary has made queries that make Test unfresh for AKE_C.*/
+    ( 
+      /* 
+      * Test is not fresh if one of the following has happened:
+      */
+
+      /* 1a. session-key-reveal of test thread. */
+      (Ex #i3. SessionKeyShareRev_C( sId_Test ) @ #i3 )
+
+      /* 1b. session-key-reveal of matching session */
+      | (
+        Ex sId_Matching #i3 #i4 sessionInfo.
+        /* ( A session with id sId_Matching matches with the Test session ) */
+        ( SessionInfo_C(sId_Matching, sessionInfo) @ #i3 & MatchingSession_C(sId_Test, sessionInfo) @ #i4)
+       & (Ex #i5. SessionKeyShareRev_C(sId_Matching) @ #i5)
+      )
+
+      /* 2. If matching session exists and ... */
+      | (
+          Ex sId_Matching #i3 #i4 sessionInfo.
+    	    /* ( matching session's sessionInfo matches with Test's ) */
+          (SessionInfo_C(sId_Matching, sessionInfo) @ #i3 & MatchingSession_C(sId_Test, sessionInfo) @ #i4)
+         & (
+           /* 2a. reveal either both long-term key and ephemeral secrets of A , or */
+           (Ex #i5 #i6. LongTermKeyRev_C(A) @ #i5 & EphemeralRev_C(sId_Test) @ #i6)
+           /* 2b. both long-term key and ephemeral secrets of B */
+           | (Ex #i5 #i6. LongTermKeyRev_C(B) @ #i5 & EphemeralRev_C(sId_Matching) @ #i6)
+         )
+        )
+
+      /* 3. No matching session exists and ... */
+      | (
+        (not(Ex sId_Matching #i3 #i4 sessionInfo.
+          /* ( matching session's sessionInfo matches with Test's ) */
+          SessionInfo_C(sId_Matching, sessionInfo) @ #i3 & MatchingSession_C(sId_Test, sessionInfo) @ #i4))
+        & (
+          /* 3a. reveal either long-term key of B, or */
+          (Ex #i5. LongTermKeyRev_C(B) @ #i5)
+          /* 3b. both long-term key and ephemeral secrets of A */
+          | (Ex #i5 #i6. LongTermKeyRev_C(A) @ #i5 & EphemeralRev_C(sId_Test) @ #i6)
+        )
+      )
+    )
+    /* AND, made queries that makes Test unfresh for AKE_PQ. */
+    & ( // the following conditions are exactly the same as the above conditions for AKE_C
+      (Ex #i3. SessionKeyShareRev_PQ(sId_Test) @ #i3)
+      | (
+        Ex sId_Matching #i3 #i4 sessionInfo.
+        (SessionInfo_PQ(sId_Matching, sessionInfo) @ #i3 & MatchingSession_PQ(sId_Test, sessionInfo) @ #i4)
+       & (Ex #i5. SessionKeyShareRev_PQ(sId_Matching) @ #i5)
+      )
+      | (
+          Ex sId_Matching #i3 #i4 sessionInfo.
+          ( SessionInfo_PQ(sId_Matching, sessionInfo) @ #i3 & MatchingSession_PQ(sId_Test, sessionInfo) @ #i4)
+         & (
+           (Ex #i5 #i6. LongTermKeyRev_PQ(A) @ #i5  & EphemeralRev_PQ(sId_Test) @ #i6)
+           | (Ex #i5 #i6. LongTermKeyRev_PQ(B) @ #i5  & EphemeralRev_PQ(sId_Matching) @ #i6)
+         )
+        )
+      | (
+        (not(Ex sId_Matching #i3 #i4 sessionInfo.
+          SessionInfo_PQ(sId_Matching, sessionInfo) @ #i3 & MatchingSession_PQ(sId_Test, sessionInfo) @ #i4))
+        & (
+          (Ex #i5. LongTermKeyRev_PQ(B) @ #i5)
+          | (Ex #i5 #i6. LongTermKeyRev_PQ(A) @ #i5 & EphemeralRev_PQ(sId_Test) @ #i6)
+        )
+      )
+    )
+  "
+
+end

@@ -1,0 +1,1379 @@
+lemma session_key_reveal_has_accept [reuse, sources, heuristic=I]:
+  all-traces
+  "∀ role A B association_id n context kappa_end_to_end #r.
+    (EndToEndKeyRevealed( role, A, B, 'KDH', association_id, n,
+                          context, kappa_end_to_end
+     ) @ #r) ⇒
+    (((role = 'Initiator') ∧
+      (∃ E_AB E_BA S_Y #a.
+        (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                            S_Y, context, kappa_end_to_end
+         ) @ #a) ∧
+        (#a < #r))) ∨
+     ((role = 'Responder') ∧
+      (∃ E_AB E_BA S_Y #b.
+        (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                            S_Y, context, kappa_end_to_end
+         ) @ #b) ∧
+        (#b < #r))))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (¬(role = 'Initiator'))  ∥
+         (∀ E_AB E_BA S_Y #a.
+           (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                               S_Y, context, kappa_end_to_end
+            ) @ #a)
+          ⇒
+           ¬(#a < #r)) )
+    case case_1
+    solve( (¬(role = 'Responder'))  ∥
+           (∀ E_AB E_BA S_Y #b.
+             (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                 S_Y, context, kappa_end_to_end
+              ) @ #b)
+            ⇒
+             ¬(#b < #r)) )
+      case case_1
+      solve( (last(#r))  ∥
+             ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #a)
+               ∧
+                (¬(last(#a))) ∧ (#a < #r)))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #b)
+               ∧
+                (¬(last(#b))) ∧ (#b < #r))) )
+        case case_1
+        solve( RevealableEndToEndKey( role, A, B, 'KDH', association_id, n,
+                                      context, kappa_end_to_end
+               ) ▶₀ #r )
+          case EstablishEndToEndKey_ConfirmA_case_01
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_02
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_03
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_04
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_05
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_06
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_07
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_08
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_09
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_10
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_11
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_12
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_13
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_1
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_2
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_3
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_4
+          by contradiction
+        qed
+      next
+        case case_2
+        by contradiction
+      next
+        case case_3
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( (last(#r))  ∥
+             ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #a)
+               ∧
+                (¬(last(#a))) ∧ (#a < #r)))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #b)
+               ∧
+                (¬(last(#b))) ∧ (#b < #r))) )
+        case case_1
+        solve( RevealableEndToEndKey( role, A, B, 'KDH', association_id, n,
+                                      context, kappa_end_to_end
+               ) ▶₀ #r )
+          case EstablishEndToEndKey_ConfirmA_case_01
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_02
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_03
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_04
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_05
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_06
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_07
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_08
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_09
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_10
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_11
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_12
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_13
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_1
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_2
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_3
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_4
+          by contradiction
+        qed
+      next
+        case case_2
+        by contradiction
+      next
+        case case_3
+        by contradiction
+      qed
+    qed
+  next
+    case case_2
+    solve( (¬(role = 'Responder'))  ∥
+           (∀ E_AB E_BA S_Y #b.
+             (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                 S_Y, context, kappa_end_to_end
+              ) @ #b)
+            ⇒
+             ¬(#b < #r)) )
+      case case_1
+      solve( (last(#r))  ∥
+             ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #a)
+               ∧
+                (¬(last(#a))) ∧ (#a < #r)))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #b)
+               ∧
+                (¬(last(#b))) ∧ (#b < #r))) )
+        case case_1
+        solve( RevealableEndToEndKey( role, A, B, 'KDH', association_id, n,
+                                      context, kappa_end_to_end
+               ) ▶₀ #r )
+          case EstablishEndToEndKey_ConfirmA_case_01
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_02
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_03
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_04
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_05
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_06
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_07
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_08
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_09
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_10
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_11
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_12
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_13
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_1
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_2
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_3
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_4
+          by contradiction
+        qed
+      next
+        case case_2
+        by contradiction
+      next
+        case case_3
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( (last(#r))  ∥
+             ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #a)
+               ∧
+                (¬(last(#a))) ∧ (#a < #r)))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                                    S_Y, context, kappa_end_to_end
+                 ) @ #b)
+               ∧
+                (¬(last(#b))) ∧ (#b < #r))) )
+        case case_1
+        solve( RevealableEndToEndKey( role, A, B, 'KDH', association_id, n,
+                                      context, kappa_end_to_end
+               ) ▶₀ #r )
+          case EstablishEndToEndKey_ConfirmA_case_01
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_02
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_03
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_04
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_05
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_06
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_07
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_08
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_09
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_10
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_11
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_12
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmA_case_13
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_1
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_2
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_3
+          by contradiction
+        next
+          case EstablishEndToEndKey_ConfirmB_case_4
+          by contradiction
+        qed
+      next
+        case case_2
+        by contradiction
+      next
+        case case_3
+        by contradiction
+      qed
+    qed
+  qed
+qed
+
+lemma initiator_key_identifies_session [reuse, sources, use_induction, heuristic=I]:
+  all-traces
+  "∀ E_AB1 E_AB2 E_BA1 E_BA2 A1 A2 B1 B2 association_id1
+     association_id2 n1 n2 key_secret1 key_secret2 S_AB1 S_AB2
+     PreKeyData_Y1 PreKeyData_Y2 #i #j.
+    ((InitiatorAccepted( E_AB1, E_BA1, A1, B1, 'KDH', association_id1,
+                         n1, end_to_end_key_share(key_secret1),
+                         <A1, B1, 'KDH', n1, PreKeyData_Y1, E_AB1, E_BA1, S_AB1>,
+                         end_to_end_key(<end_to_end_key_share(key_secret1), S_AB1>)
+      ) @ #i) ∧
+     (InitiatorAccepted( E_AB2, E_BA2, A2, B2, 'KDH', association_id2,
+                         n2, end_to_end_key_share(key_secret2),
+                         <A2, B2, 'KDH', n2, PreKeyData_Y2, E_AB2, E_BA2, S_AB2>,
+                         end_to_end_key(<end_to_end_key_share(key_secret1), S_AB1>)
+      ) @ #j)) ⇒
+    ((((((((((E_AB1 = E_AB2) ∧ (E_BA1 = E_BA2)) ∧ (A1 = A2)) ∧
+           (B1 = B2)) ∧
+          (association_id1 = association_id2)) ∧
+         (n1 = n2)) ∧
+        (key_secret1 = key_secret2)) ∧
+       (S_AB1 = S_AB2)) ∧
+      (PreKeyData_Y1 = PreKeyData_Y2)) ∧
+     (#i = #j))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( InitiatorSessionState( E_AB1, A1, B1, 'KDH',
+                                association_id1, n1, key_core,
+                                ratchet_key(B1, association_id1, n1, key_core),
+                                end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                 key_core)),
+                                S_AB1, PreKeyData_Y1, read_status
+         ) ▶₀ #i )
+    case EstablishEndToEndKey_Init_case_1
+    solve( InitiatorSessionState( E_AB2, A2, B1, 'KDH',
+                                  association_id1, n1, key_core,
+                                  ratchet_key(B1, association_id1, n1, key_core),
+                                  end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                   key_core)),
+                                  $S_AB, PreKeyData_Y2, read_status
+           ) ▶₀ #j )
+      case EstablishEndToEndKey_Init
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_Init_case_2
+    solve( InitiatorSessionState( E_AB2, A2, B1, 'KDH',
+                                  association_id1, n1, key_core,
+                                  ratchet_key(B1, association_id1, n1, key_core),
+                                  end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                   key_core)),
+                                  $S_AB, PreKeyData_Y2, read_status
+           ) ▶₀ #j )
+      case EstablishEndToEndKey_Init
+      by contradiction
+    qed
+  next
+    case RevealInitiatorS_Y_case_1
+    solve( InitiatorSessionState( E_AB2, A2, B1, 'KDH',
+                                  association_id1, n1, key_core,
+                                  ratchet_key(B1, association_id1, n1, key_core),
+                                  end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                   key_core)),
+                                  $S_AB, PreKeyData_Y2, read_status
+           ) ▶₀ #j )
+      case RevealInitiatorS_Y
+      by contradiction
+    qed
+  next
+    case RevealInitiatorS_Y_case_2
+    solve( InitiatorSessionState( E_AB2, A2, B1, 'KDH',
+                                  association_id1, n1, key_core,
+                                  ratchet_key(B1, association_id1, n1, key_core),
+                                  end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                   key_core)),
+                                  $S_AB, PreKeyData_Y2, read_status
+           ) ▶₀ #j )
+      case RevealInitiatorS_Y
+      by contradiction
+    qed
+  qed
+qed
+
+lemma responder_share_identifies_send [reuse, sources, use_induction, heuristic=I]:
+  all-traces
+  "∀ E_AB1 E_AB2 E_BA1 E_BA2 A1 A2 B1 B2 association_id1
+     association_id2 n1 n2 key_secret context1 context2 M_B1 M_B2 #s1
+     #s2.
+    ((ResponderSentM_B( E_AB1, E_BA1, A1, B1, 'KDH', association_id1,
+                        n1, end_to_end_key_share(key_secret), context1, M_B1
+      ) @ #s1) ∧
+     (ResponderSentM_B( E_AB2, E_BA2, A2, B2, 'KDH', association_id2,
+                        n2, end_to_end_key_share(key_secret), context2, M_B2
+      ) @ #s2)) ⇒
+    (#s1 = #s2)"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (#s1 < #s2)  ∥ (#s2 < #s1) )
+    case case_1
+    solve( ResponderSentM_B( E_AB2, E_BA2, A2, B2, 'KDH',
+                             association_id2, n2, end_to_end_key_share(key_secret), context2,
+                             M_B2
+           ) @ #s2 )
+      case EndpointCatchupMatch
+      solve( ResponderSentM_B( E_AB1, E_BA1, A1, B1, 'KDH',
+                               association_id1, n1,
+                               end_to_end_key_share(ratchet_key(B2, association_id2, n2,
+                                                                key_core)),
+                               context1, M_B1
+             ) @ #s1 )
+        case EndpointCatchupMatch
+        by contradiction
+      next
+        case EstablishEndToEndKey_RespondCached
+        by solve( EndpointCachedShare( B1, 'KDH', association_id1, n1,
+                                       end_to_end_key_share(ratchet_key(B2, association_id2, n2,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status
+                  ) ▶₅ #s1 )
+      qed
+    next
+      case EstablishEndToEndKey_RespondCached
+      solve( ResponderSentM_B( E_AB1, E_BA1, A1, B1, 'KDH',
+                               association_id1, n1, end_to_end_key_share(key_secret), context1,
+                               M_B1
+             ) @ #s1 )
+        case EndpointCatchupMatch
+        by solve( EndpointCachedShare( B2, 'KDH', association_id2, n2,
+                                       end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status.1
+                  ) ▶₅ #s2 )
+      next
+        case EstablishEndToEndKey_RespondCached
+        solve( EndpointCachedShare( B2, 'KDH', association_id2, n2,
+                                    end_to_end_key_share(key_secret), cache_read_status.1,
+                                    lineage_status.1
+               ) ▶₅ #s2 )
+          case EndpointCatchupCacheStep
+          solve( EndpointCachedShare( B1, 'KDH', association_id1, n1,
+                                      end_to_end_key_share(ratchet_key(B2, association_id2, n2,
+                                                                       key_core)),
+                                      cache_read_status, lineage_status
+                 ) ▶₅ #s1 )
+            case EndpointCatchupCacheStep
+            by contradiction
+          qed
+        next
+          case RevealEndpointCachedShare
+          solve( EndpointCachedShare( B1, 'KDH', association_id1, n1,
+                                      end_to_end_key_share(ratchet_key(~A, association_id2, n2,
+                                                                       key_core)),
+                                      cache_read_status, lineage_status
+                 ) ▶₅ #s1 )
+            case RevealEndpointCachedShare
+            by contradiction
+          qed
+        qed
+      next
+        case EstablishEndToEndKey_RespondCurrent
+        by solve( EndpointCachedShare( B2, 'KDH', association_id2, n2,
+                                       end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status.1
+                  ) ▶₅ #s2 )
+      qed
+    next
+      case EstablishEndToEndKey_RespondCurrent
+      solve( ResponderSentM_B( E_AB1, E_BA1, A1, B1, 'KDH',
+                               association_id1, n1,
+                               end_to_end_key_share(ratchet_key(B2, association_id2, n2,
+                                                                key_core)),
+                               context1, M_B1
+             ) @ #s1 )
+        case EstablishEndToEndKey_RespondCached
+        by solve( EndpointCachedShare( B1, 'KDH', association_id1, n1,
+                                       end_to_end_key_share(ratchet_key(B2, association_id2, n2,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status
+                  ) ▶₅ #s1 )
+      next
+        case EstablishEndToEndKey_RespondCurrent
+        by contradiction
+      qed
+    qed
+  next
+    case case_2
+    solve( ResponderSentM_B( E_AB1, E_BA1, A1, B1, 'KDH',
+                             association_id1, n1, end_to_end_key_share(key_secret), context1,
+                             M_B1
+           ) @ #s1 )
+      case EndpointCatchupMatch
+      solve( ResponderSentM_B( E_AB2, E_BA2, A2, B2, 'KDH',
+                               association_id2, n2,
+                               end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                key_core)),
+                               context2, M_B2
+             ) @ #s2 )
+        case EndpointCatchupMatch
+        by contradiction
+      next
+        case EstablishEndToEndKey_RespondCached
+        by solve( EndpointCachedShare( B2, 'KDH', association_id2, n2,
+                                       end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status.1
+                  ) ▶₅ #s2 )
+      qed
+    next
+      case EstablishEndToEndKey_RespondCached
+      solve( ResponderSentM_B( E_AB2, E_BA2, A2, B2, 'KDH',
+                               association_id2, n2, end_to_end_key_share(key_secret), context2,
+                               M_B2
+             ) @ #s2 )
+        case EndpointCatchupMatch
+        by solve( EndpointCachedShare( B1, 'KDH', association_id1, n1,
+                                       end_to_end_key_share(ratchet_key(B2, association_id2, n2,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status
+                  ) ▶₅ #s1 )
+      next
+        case EstablishEndToEndKey_RespondCached
+        solve( EndpointCachedShare( B1, 'KDH', association_id1, n1,
+                                    end_to_end_key_share(key_secret), cache_read_status,
+                                    lineage_status
+               ) ▶₅ #s1 )
+          case EndpointCatchupCacheStep
+          solve( EndpointCachedShare( B2, 'KDH', association_id2, n2,
+                                      end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                       key_core)),
+                                      cache_read_status, lineage_status.1
+                 ) ▶₅ #s2 )
+            case EndpointCatchupCacheStep
+            by contradiction
+          qed
+        next
+          case RevealEndpointCachedShare
+          solve( EndpointCachedShare( B2, 'KDH', association_id2, n2,
+                                      end_to_end_key_share(ratchet_key(~A, association_id1, n1,
+                                                                       key_core)),
+                                      cache_read_status, lineage_status.1
+                 ) ▶₅ #s2 )
+            case RevealEndpointCachedShare
+            by contradiction
+          qed
+        qed
+      next
+        case EstablishEndToEndKey_RespondCurrent
+        by solve( EndpointCachedShare( B1, 'KDH', association_id1, n1,
+                                       end_to_end_key_share(ratchet_key(B2, association_id2, n2,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status
+                  ) ▶₅ #s1 )
+      qed
+    next
+      case EstablishEndToEndKey_RespondCurrent
+      solve( ResponderSentM_B( E_AB2, E_BA2, A2, B2, 'KDH',
+                               association_id2, n2,
+                               end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                key_core)),
+                               context2, M_B2
+             ) @ #s2 )
+        case EstablishEndToEndKey_RespondCached
+        by solve( EndpointCachedShare( B2, 'KDH', association_id2, n2,
+                                       end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                        key_core)),
+                                       cache_read_status, lineage_status.1
+                  ) ▶₅ #s2 )
+      next
+        case EstablishEndToEndKey_RespondCurrent
+        by contradiction
+      qed
+    qed
+  qed
+qed
+
+lemma responder_key_identifies_session [reuse, sources, use_induction, heuristic=I]:
+  all-traces
+  "∀ E_AB1 E_AB2 E_BA1 E_BA2 A1 A2 B1 B2 association_id1
+     association_id2 n1 n2 key_secret1 key_secret2 S_AB1 S_AB2
+     PreKeyData_Y1 PreKeyData_Y2 #i #j.
+    ((ResponderAccepted( E_AB1, E_BA1, A1, B1, 'KDH', association_id1,
+                         n1, end_to_end_key_share(key_secret1),
+                         <A1, B1, 'KDH', n1, PreKeyData_Y1, E_AB1, E_BA1, S_AB1>,
+                         end_to_end_key(<end_to_end_key_share(key_secret1), S_AB1>)
+      ) @ #i) ∧
+     (ResponderAccepted( E_AB2, E_BA2, A2, B2, 'KDH', association_id2,
+                         n2, end_to_end_key_share(key_secret2),
+                         <A2, B2, 'KDH', n2, PreKeyData_Y2, E_AB2, E_BA2, S_AB2>,
+                         end_to_end_key(<end_to_end_key_share(key_secret1), S_AB1>)
+      ) @ #j)) ⇒
+    ((((((((((E_AB1 = E_AB2) ∧ (E_BA1 = E_BA2)) ∧ (A1 = A2)) ∧
+           (B1 = B2)) ∧
+          (association_id1 = association_id2)) ∧
+         (n1 = n2)) ∧
+        (key_secret1 = key_secret2)) ∧
+       (S_AB1 = S_AB2)) ∧
+      (PreKeyData_Y1 = PreKeyData_Y2)) ∧
+     (#i = #j))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( ResponderSessionState( A1, B1, 'KDH', association_id1, n1,
+                                end_to_end_key_share(key_secret1), S_AB1, PreKeyData_Y1, E_AB1,
+                                E_BA1, read_status
+         ) ▶₀ #i )
+    case EndpointCatchupMatch_case_1
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(B1, association_id1,
+                                                                   next_key_secret_counter(m),
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status.1
+           ) ▶₀ #j )
+      case EndpointCatchupMatch
+      by contradiction
+    qed
+  next
+    case EndpointCatchupMatch_case_2
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A, association_id1,
+                                                                   next_key_secret_counter(m),
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status.1
+           ) ▶₀ #j )
+      case EndpointCatchupMatch
+      by contradiction
+    qed
+  next
+    case EndpointCatchupMatch_case_3
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status.1
+           ) ▶₀ #j )
+      case EndpointCatchupMatch
+      by contradiction
+    qed
+  next
+    case EndpointCatchupMatch_case_4
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status.1
+           ) ▶₀ #j )
+      case EndpointCatchupMatch
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_RespondCached_case_1
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case EstablishEndToEndKey_RespondCached
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_RespondCached_case_2
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A.1, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case EstablishEndToEndKey_RespondCached
+      by contradiction
+    qed
+  next
+    case EstablishEndToEndKey_RespondCurrent
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(B1, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status.1
+           ) ▶₀ #j )
+      case EstablishEndToEndKey_RespondCurrent
+      by contradiction
+    qed
+  next
+    case RevealResponderS_Y_case_1
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A.1, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case RevealResponderS_Y
+      by contradiction
+    qed
+  next
+    case RevealResponderS_Y_case_2
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A, association_id1,
+                                                                   next_key_secret_counter(m),
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case RevealResponderS_Y
+      by contradiction
+    qed
+  next
+    case RevealResponderS_Y_case_3
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A, association_id1,
+                                                                   next_key_secret_counter(m),
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case RevealResponderS_Y
+      by contradiction
+    qed
+  next
+    case RevealResponderS_Y_case_4
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case RevealResponderS_Y
+      by contradiction
+    qed
+  next
+    case RevealResponderS_Y_case_5
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case RevealResponderS_Y
+      by contradiction
+    qed
+  next
+    case RevealResponderS_Y_case_6
+    solve( ResponderSessionState( A2, B2, 'KDH', association_id2, n2,
+                                  end_to_end_key_share(ratchet_key(~A.1, association_id1, n1,
+                                                                   key_core)),
+                                  S_AB1, PreKeyData_Y2, E_AB2, E_BA2, read_status
+           ) ▶₀ #j )
+      case RevealResponderS_Y
+      by contradiction
+    qed
+  qed
+qed
+
+lemma matching_key_reveal_matches_session [reuse, sources, heuristic=I]:
+  all-traces
+  "∀ E_AB E_BA A B association_id n key_secret S_AB PreKeyData_Y role
+     A1 B1 association_id1 n1 context1 #a #b #r.
+    (((InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                          end_to_end_key_share(key_secret),
+                          <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                          end_to_end_key(<end_to_end_key_share(key_secret), S_AB>)
+       ) @ #a) ∧
+      (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, n,
+                          end_to_end_key_share(key_secret),
+                          <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>,
+                          end_to_end_key(<end_to_end_key_share(key_secret), S_AB>)
+       ) @ #b)) ∧
+     (EndToEndKeyRevealed( role, A1, B1, 'KDH', association_id1, n1,
+                           context1, end_to_end_key(<end_to_end_key_share(key_secret), S_AB>)
+      ) @ #r)) ⇒
+    (((((A1 = A) ∧ (B1 = B)) ∧ (association_id1 = association_id)) ∧
+      (n1 = n)) ∧
+     (context1 = <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>))"
+induction
+  case empty_trace
+  by contradiction
+next
+  case non_empty_trace
+  solve( (¬(A1 = A))  ∥ (¬(B1 = B))  ∥
+         (¬(association_id1 = association_id))  ∥ (¬(n1 = n))  ∥
+         (¬(context1 = <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>)) )
+    case case_1
+    solve( (last(#r))  ∥ (last(#b))  ∥ (last(#a))  ∥
+           ((A1 = A) ∧
+            (B1 = B) ∧
+            (association_id1 = association_id) ∧
+            (n1 = n) ∧
+            (context1 = <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>)) )
+      case case_1
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_4
+      by contradiction
+    qed
+  next
+    case case_2
+    solve( (last(#r))  ∥ (last(#b))  ∥ (last(#a))  ∥
+           ((A1 = A) ∧
+            (B1 = B) ∧
+            (association_id1 = association_id) ∧
+            (n1 = n) ∧
+            (context1 = <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>)) )
+      case case_1
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_4
+      by contradiction
+    qed
+  next
+    case case_3
+    solve( (last(#r))  ∥ (last(#b))  ∥ (last(#a))  ∥
+           ((A1 = A) ∧
+            (B1 = B) ∧
+            (association_id1 = association_id) ∧
+            (n1 = n) ∧
+            (context1 = <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>)) )
+      case case_1
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_4
+      by contradiction
+    qed
+  next
+    case case_4
+    solve( (last(#r))  ∥ (last(#b))  ∥ (last(#a))  ∥
+           ((A1 = A) ∧
+            (B1 = B) ∧
+            (association_id1 = association_id) ∧
+            (n1 = n) ∧
+            (context1 = <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>)) )
+      case case_1
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_4
+      by contradiction
+    qed
+  next
+    case case_5
+    solve( (last(#r))  ∥ (last(#b))  ∥ (last(#a))  ∥
+           ((A1 = A) ∧
+            (B1 = B) ∧
+            (association_id1 = association_id) ∧
+            (n1 = n) ∧
+            (context1 = <A, B, 'KDH', n, PreKeyData_Y, E_AB, E_BA, S_AB>)) )
+      case case_1
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_2
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_3
+      solve( ((role = 'Initiator') ∧
+              (∃ E_AB E_BA S_Y #a.
+                (InitiatorAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #a)
+               ∧
+                #a < #r))  ∥
+             ((role = 'Responder') ∧
+              (∃ E_AB E_BA S_Y #b.
+                (ResponderAccepted( E_AB, E_BA, A1, B1, 'KDH', association_id1, n1,
+                                    S_Y, context1,
+                                    end_to_end_key(<
+                                                    end_to_end_key_share(ratchet_key(B,
+                                                                                     association_id,
+                                                                                     n, key_core)),
+                                                    S_AB>)
+                 ) @ #b)
+               ∧
+                #b < #r)) )
+        case case_1
+        by contradiction
+      next
+        case case_2
+        by contradiction
+      qed
+    next
+      case case_4
+      by contradiction
+    qed
+  qed
+qed

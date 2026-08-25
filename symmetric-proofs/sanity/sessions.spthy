@@ -1,0 +1,1551 @@
+lemma test_initiator_current_path_reachable:
+  exists-trace
+  "∃ E_AB E_BA A B association_id S_Y context key #r #a #t #b.
+    ((((((((ResponderCurrentBranch( E_AB, E_BA, A, B, association_id, 'c0'
+            ) @ #r) ∧
+           (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                               context, key
+            ) @ #a)) ∧
+          (TestInitiator( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                          context, key
+           ) @ #t)) ∧
+         (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                             context, key
+          ) @ #b)) ∧
+        (#r < #a)) ∧
+       (#a < #t)) ∧
+      (#t < #b)) ∧
+     (¬(∃ P #c. CorruptEndpoint( P ) @ #c))) ∧
+    (¬(∃ #c. CorruptKDH( 'KDH' ) @ #c))"
+simplify
+solve( !Endpoint( A ) ▶₄ #r )
+  case CreateEndpoint
+  solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id, 'c0',
+                                key_core, ratchet_key(B, association_id, 'c0', key_core),
+                                end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                S_AB, PreKeyData_Y, read_status
+         ) ▶₀ #a )
+    case EstablishEndToEndKey_Init_case_1
+    solve( InitiatorCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                      association_id, 'c0',
+                                      end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                      <~A, B, 'KDH', 'c0',
+                                       <~A, 'KDH', 'c0',
+                                        mac(association_mac_key(B, association_id, static_mac_core),
+                                            <~A, 'KDH', 'c0'>)
+                                       >,
+                                       ~E_AB, ~E_BA, $S_AB>,
+                                      end_to_end_key(<
+                                                      end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                       'c0', key_core)),
+                                                      $S_AB>)
+           ) ▶₀ #t )
+      case EstablishEndToEndKey_ConfirmB
+      solve( ResponderSessionState( ~A, B, 'KDH', association_id, 'c0',
+                                    end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                    $S_AB,
+                                    <~A, 'KDH', 'c0',
+                                     mac(association_mac_key(B, association_id, static_mac_core),
+                                         <~A, 'KDH', 'c0'>)
+                                    >,
+                                    ~E_AB, ~E_BA, read_status
+             ) ▶₀ #b )
+        case EstablishEndToEndKey_RespondCurrent
+        solve( EndpointRatchetPosition( association_id, B, 'KDH', 'c0' ) ▶₅ #r )
+          case SetupAssociation
+          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                            ratchet_key(~A.1, ~association_id, 'c0', key_core), read_status,
+                                            lineage_status
+                 ) ▶₆ #r )
+            case SetupAssociation
+            solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                  static_mac_core,
+                                                  association_mac_key(~A.1, ~association_id, static_mac_core),
+                                                  'idle'
+                   ) ▶₇ #r )
+              case SetupAssociation
+              solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                        key_secret_root(~key_secret_0),
+                                        ratchet_key(~A.1, ~association_id, 'c0',
+                                                    key_secret_root(~key_secret_0)),
+                                        ~static_mac_key,
+                                        association_mac_key(~A.1, ~association_id, ~static_mac_key),
+                                        read_status, lineage_status
+                     ) ▶₂ #vr.2 )
+                case SetupAssociation
+                solve( !KU( ~E_BA ) @ #vk.9 )
+                  case EstablishEndToEndKey_RespondCurrent
+                  solve( !KU( ~A ) @ #vk.4 )
+                    case CreateEndpoint
+                    solve( !KU( ~E_AB ) @ #vk.2 )
+                      case EstablishEndToEndKey_Init_case_1
+                      solve( !KU( mac(association_mac_key(~A.1, ~association_id,
+                                                          ~static_mac_key),
+                                      <~A, 'KDH', 'c0'>)
+                             ) @ #vk.9 )
+                        case EstablishEndToEndKey_Init_case_3
+                        solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0', key_core,
+                                                  ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                  ~static_mac_key,
+                                                  association_mac_key(~A.1, ~association_id, ~static_mac_key),
+                                                  read_status, lineage_status
+                               ) ▶₂ #vr.15 )
+                          case SetupAssociation
+                          solve( !KU( mac(confirmation_key(<
+                                                            end_to_end_key_share(ratchet_key(~A.1,
+                                                                                             ~association_id,
+                                                                                             'c0',
+                                                                                             key_secret_root(~key_secret_0))),
+                                                            $S_AB>),
+                                          <'ConfirmB', ~E_AB, ~E_BA>)
+                                 ) @ #vk.10 )
+                            case EstablishEndToEndKey_RespondCurrent
+                            solve( !KU( mac(confirmation_key(<
+                                                              end_to_end_key_share(ratchet_key(~A.1,
+                                                                                               ~association_id,
+                                                                                               'c0',
+                                                                                               key_secret_root(~key_secret_0))),
+                                                              $S_AB>),
+                                            <'ConfirmA', ~E_AB, ~E_BA>)
+                                   ) @ #vk.11 )
+                              case EstablishEndToEndKey_ConfirmB
+                              SOLVED
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma test_responder_current_path_reachable:
+  exists-trace
+  "∃ E_AB E_BA A B association_id S_Y context key #r #a #b #t.
+    ((((((((ResponderCurrentBranch( E_AB, E_BA, A, B, association_id, 'c0'
+            ) @ #r) ∧
+           (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                               context, key
+            ) @ #a)) ∧
+          (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                              context, key
+           ) @ #b)) ∧
+         (TestResponder( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                         context, key
+          ) @ #t)) ∧
+        (#r < #a)) ∧
+       (#a < #b)) ∧
+      (#b < #t)) ∧
+     (¬(∃ P #c. CorruptEndpoint( P ) @ #c))) ∧
+    (¬(∃ #c. CorruptKDH( 'KDH' ) @ #c))"
+simplify
+solve( !Endpoint( A ) ▶₄ #r )
+  case CreateEndpoint
+  solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id, 'c0',
+                                key_core, ratchet_key(B, association_id, 'c0', key_core),
+                                end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                S_AB, PreKeyData_Y, read_status
+         ) ▶₀ #a )
+    case EstablishEndToEndKey_Init_case_1
+    solve( ResponderSessionState( ~A, B, 'KDH', association_id, 'c0',
+                                  end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                  $S_AB,
+                                  <~A, 'KDH', 'c0',
+                                   mac(association_mac_key(B, association_id, static_mac_core),
+                                       <~A, 'KDH', 'c0'>)
+                                  >,
+                                  ~E_AB, ~E_BA, read_status
+           ) ▶₀ #b )
+      case EstablishEndToEndKey_RespondCurrent
+      solve( ResponderCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                        association_id, 'c0',
+                                        end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                        <~A, B, 'KDH', 'c0',
+                                         <~A, 'KDH', 'c0',
+                                          mac(association_mac_key(B, association_id, static_mac_core),
+                                              <~A, 'KDH', 'c0'>)
+                                         >,
+                                         ~E_AB, ~E_BA, $S_AB>,
+                                        end_to_end_key(<
+                                                        end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                         'c0', key_core)),
+                                                        $S_AB>)
+             ) ▶₀ #t )
+        case EstablishEndToEndKey_ConfirmA
+        solve( EndpointRatchetPosition( association_id, B, 'KDH', 'c0' ) ▶₅ #r )
+          case SetupAssociation
+          solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                            ratchet_key(~A.1, ~association_id, 'c0', key_core), read_status,
+                                            lineage_status
+                 ) ▶₆ #r )
+            case SetupAssociation
+            solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                  static_mac_core,
+                                                  association_mac_key(~A.1, ~association_id, static_mac_core),
+                                                  'idle'
+                   ) ▶₇ #r )
+              case SetupAssociation
+              solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                        key_secret_root(~key_secret_0),
+                                        ratchet_key(~A.1, ~association_id, 'c0',
+                                                    key_secret_root(~key_secret_0)),
+                                        ~static_mac_key,
+                                        association_mac_key(~A.1, ~association_id, ~static_mac_key),
+                                        read_status, lineage_status
+                     ) ▶₂ #vr.2 )
+                case SetupAssociation
+                solve( !KU( ~E_BA ) @ #vk.9 )
+                  case EstablishEndToEndKey_RespondCurrent
+                  solve( !KU( ~A ) @ #vk.4 )
+                    case CreateEndpoint
+                    solve( !KU( ~E_AB ) @ #vk.2 )
+                      case EstablishEndToEndKey_Init_case_1
+                      solve( !KU( mac(association_mac_key(~A.1, ~association_id,
+                                                          ~static_mac_key),
+                                      <~A, 'KDH', 'c0'>)
+                             ) @ #vk.9 )
+                        case EstablishEndToEndKey_Init_case_3
+                        solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0', key_core,
+                                                  ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                  ~static_mac_key,
+                                                  association_mac_key(~A.1, ~association_id, ~static_mac_key),
+                                                  read_status, lineage_status
+                               ) ▶₂ #vr.15 )
+                          case SetupAssociation
+                          solve( !KU( mac(confirmation_key(<
+                                                            end_to_end_key_share(ratchet_key(~A.1,
+                                                                                             ~association_id,
+                                                                                             'c0',
+                                                                                             key_secret_root(~key_secret_0))),
+                                                            $S_AB>),
+                                          <'ConfirmB', ~E_AB, ~E_BA>)
+                                 ) @ #vk.10 )
+                            case EstablishEndToEndKey_RespondCurrent
+                            solve( !KU( mac(confirmation_key(<
+                                                              end_to_end_key_share(ratchet_key(~A.1,
+                                                                                               ~association_id,
+                                                                                               'c0',
+                                                                                               key_secret_root(~key_secret_0))),
+                                                              $S_AB>),
+                                            <'ConfirmA', ~E_AB, ~E_BA>)
+                                   ) @ #vk.11 )
+                              case EstablishEndToEndKey_ConfirmB
+                              SOLVED
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma test_initiator_catchup_path_reachable:
+  exists-trace
+  "∃ E_AB E_BA A B association_id S_Y context key #r #m #a #t #b.
+    ((((((((((ResponderCatchupBranch( E_AB, E_BA, A, B, association_id, 'c0',
+                                      next_key_secret_counter('c0')
+              ) @ #r) ∧
+             (ResponderCatchupCompleted( E_AB, E_BA, A, B, 'KDH', association_id,
+                                         next_key_secret_counter('c0')
+              ) @ #m)) ∧
+            (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id,
+                                next_key_secret_counter('c0'), S_Y, context, key
+             ) @ #a)) ∧
+           (TestInitiator( E_AB, E_BA, A, B, 'KDH', association_id,
+                           next_key_secret_counter('c0'), S_Y, context, key
+            ) @ #t)) ∧
+          (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id,
+                              next_key_secret_counter('c0'), S_Y, context, key
+           ) @ #b)) ∧
+         (#r < #m)) ∧
+        (#m < #a)) ∧
+       (#a < #t)) ∧
+      (#t < #b)) ∧
+     (¬(∃ P #c. CorruptEndpoint( P ) @ #c))) ∧
+    (¬(∃ #c. CorruptKDH( 'KDH' ) @ #c))"
+simplify
+solve( !Endpoint( A ) ▶₄ #r )
+  case CreateEndpoint
+  solve( EndpointKeySecretControlState( B, 'KDH', association_id,
+                                        next_key_secret_counter('c0'), static_mac_core, static_mac_key,
+                                        <'catchup', E_AB, ~E_BA, ~A, next_key_secret_counter('c0'), S_AB.1,
+                                         PreKeyData_Y.1, 'stepped'>
+         ) ▶₂ #m )
+    case EndpointCatchupCacheStep
+    solve( CatchupChainToken( ~E_BA, E_AB, ~A, B, association_id,
+                              next_key_secret_counter('c0')
+           ) ▶₃ #m )
+      case EndpointCatchupCacheStep
+      solve( !CatchupFreshEBA( ~E_BA ) ▶₄ #m )
+        case EstablishEndToEndKey_RespondCatchup
+        solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id,
+                                      next_key_secret_counter('c0'), key_core,
+                                      ratchet_key(B, association_id, next_key_secret_counter('c0'), key_core),
+                                      end_to_end_key_share(ratchet_key(B, association_id,
+                                                                       next_key_secret_counter('c0'),
+                                                                       key_core)),
+                                      S_AB, PreKeyData_Y, read_status
+               ) ▶₀ #a )
+          case EstablishEndToEndKey_Init_case_1
+          solve( InitiatorCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                            association_id, next_key_secret_counter('c0'),
+                                            end_to_end_key_share(ratchet_key(B, association_id,
+                                                                             next_key_secret_counter('c0'),
+                                                                             key_core)),
+                                            <~A, B, 'KDH', next_key_secret_counter('c0'),
+                                             <~A, 'KDH', next_key_secret_counter('c0'),
+                                              mac(association_mac_key(B, association_id, static_mac_core),
+                                                  <~A, 'KDH', next_key_secret_counter('c0')>)
+                                             >,
+                                             ~E_AB, ~E_BA, $S_AB>,
+                                            end_to_end_key(<
+                                                            end_to_end_key_share(ratchet_key(B,
+                                                                                             association_id,
+                                                                                             next_key_secret_counter('c0'),
+                                                                                             key_core)),
+                                                            $S_AB>)
+                 ) ▶₀ #t )
+            case EstablishEndToEndKey_ConfirmB
+            solve( ResponderSessionState( ~A, B, 'KDH', association_id,
+                                          next_key_secret_counter('c0'),
+                                          end_to_end_key_share(ratchet_key(B, association_id,
+                                                                           next_key_secret_counter('c0'),
+                                                                           key_core)),
+                                          $S_AB,
+                                          <~A, 'KDH', next_key_secret_counter('c0'),
+                                           mac(association_mac_key(B, association_id, static_mac_core),
+                                               <~A, 'KDH', next_key_secret_counter('c0')>)
+                                          >,
+                                          ~E_AB, ~E_BA, read_status
+                   ) ▶₀ #b )
+              case EndpointCatchupMatch
+              solve( !KU( mac(association_mac_key(B, association_id,
+                                                  static_mac_core.2),
+                              <~A, 'KDH', next_key_secret_counter('c0')>)
+                     ) @ #vk.8 )
+                case EstablishEndToEndKey_Init_case_3
+                solve( EndpointKeySecretControlState( B, 'KDH', association_id, 'c0',
+                                                      static_mac_core.2,
+                                                      association_mac_key(B, association_id,
+                                                                          static_mac_core.2),
+                                                      'idle'
+                       ) ▶₅ #r )
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH',
+                                                  next_key_secret_counter('c0')
+                         ) ▶₀ #m )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                      ratchet_key(~A.1, ~association_id,
+                                                                  next_key_secret_counter('c0'), key_core),
+                                                      read_status, lineage_status
+                           ) ▶₁ #m )
+                      case EndpointCatchupCacheStep
+                      solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', 'c0'
+                             ) ▶₀ #vr.1 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                          ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                          read_status, lineage_status
+                               ) ▶₁ #vr.1 )
+                          case SetupAssociation
+                          solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                                static_mac_core.1, static_mac_key,
+                                                                <'catchup', ~E_AB, ~E_BA, ~A,
+                                                                 next_key_secret_counter('c0'), $S_AB,
+                                                                 <~A, 'KDH', next_key_secret_counter('c0'),
+                                                                  mac(association_mac_key(~A.1,
+                                                                                          ~association_id,
+                                                                                          static_mac_core),
+                                                                      <~A, 'KDH',
+                                                                       next_key_secret_counter('c0')>)
+                                                                 >,
+                                                                 catchup_phase>
+                                 ) ▶₂ #vr.1 )
+                            case EstablishEndToEndKey_RespondCatchup
+                            solve( CatchupChainToken( ~E_BA, ~E_AB, ~A, ~A.1, ~association_id,
+                                                      next_key_secret_counter('c0')
+                                   ) ▶₃ #vr.1 )
+                              case EstablishEndToEndKey_RespondCatchup
+                              solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', m.1
+                                     ) ▶₀ #vr.2 )
+                                case SetupAssociation
+                                solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                          next_key_secret_counter('c0'),
+                                                          roll_secret(ratchet_key(~A.1, ~association_id, 'c0',
+                                                                                  key_secret_root(~key_secret_0))),
+                                                          ratchet_key(~A.1, ~association_id,
+                                                                      next_key_secret_counter('c0'),
+                                                                      roll_secret(ratchet_key(~A.1,
+                                                                                              ~association_id,
+                                                                                              'c0',
+                                                                                              key_secret_root(~key_secret_0)))),
+                                                          ~static_mac_key,
+                                                          association_mac_key(~A.1, ~association_id,
+                                                                              ~static_mac_key),
+                                                          read_status, lineage_status
+                                       ) ▶₂ #vr.3 )
+                                  case GetPreKeyData
+                                  solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                            next_key_secret_counter('c0'), key_core,
+                                                            ratchet_key(~A.1, ~association_id,
+                                                                        next_key_secret_counter('c0'),
+                                                                        key_core),
+                                                            ~static_mac_key,
+                                                            association_mac_key(~A.1, ~association_id,
+                                                                                ~static_mac_key),
+                                                            read_status, lineage_status.1
+                                         ) ▶₂ #vr.12 )
+                                    case GetPreKeyData
+                                    solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                              key_secret_root(~key_secret_0),
+                                                              ratchet_key(~A.1, ~association_id, 'c0',
+                                                                          key_secret_root(~key_secret_0)),
+                                                              ~static_mac_key,
+                                                              association_mac_key(~A.1, ~association_id,
+                                                                                  ~static_mac_key),
+                                                              read_status, lineage_status
+                                           ) ▶₂ #vr.16 )
+                                      case SetupAssociation
+                                      solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0', key_core,
+                                                                ratchet_key(~A.1, ~association_id, 'c0',
+                                                                            key_core),
+                                                                ~static_mac_key,
+                                                                association_mac_key(~A.1, ~association_id,
+                                                                                    ~static_mac_key),
+                                                                read_status, lineage_status
+                                             ) ▶₂ #vr.19 )
+                                        case SetupAssociation
+                                        solve( !KU( ~E_BA ) @ #vk.9 )
+                                          case EndpointCatchupMatch
+                                          solve( !KU( ~A ) @ #vk.7 )
+                                            case CreateEndpoint
+                                            solve( !KU( ~E_AB ) @ #vk.6 )
+                                              case EstablishEndToEndKey_Init_case_1
+                                              solve( !KU( mac(confirmation_key(<
+                                                                                end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                 ~association_id,
+                                                                                                                 next_key_secret_counter('c0'),
+                                                                                                                 roll_secret(ratchet_key(~A.1,
+                                                                                                                                         ~association_id,
+                                                                                                                                         'c0',
+                                                                                                                                         key_secret_root(~key_secret_0))))),
+                                                                                $S_AB>),
+                                                              <'ConfirmB', ~E_AB, ~E_BA>)
+                                                     ) @ #vk.10 )
+                                                case EndpointCatchupMatch
+                                                solve( !KU( mac(confirmation_key(<
+                                                                                  end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                   ~association_id,
+                                                                                                                   next_key_secret_counter('c0'),
+                                                                                                                   roll_secret(ratchet_key(~A.1,
+                                                                                                                                           ~association_id,
+                                                                                                                                           'c0',
+                                                                                                                                           key_secret_root(~key_secret_0))))),
+                                                                                  $S_AB>),
+                                                                <'ConfirmA', ~E_AB, ~E_BA>)
+                                                       ) @ #vk.11 )
+                                                  case EstablishEndToEndKey_ConfirmB
+                                                  solve( !KU( next_key_secret_counter('c0') ) @ #vk.11 )
+                                                    case c_next_key_secret_counter
+                                                    SOLVED
+                                                  qed
+                                                qed
+                                              qed
+                                            qed
+                                          qed
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma test_responder_catchup_path_reachable:
+  exists-trace
+  "∃ E_AB E_BA A B association_id S_Y context key #r #m #a #b #t.
+    ((((((((((ResponderCatchupBranch( E_AB, E_BA, A, B, association_id, 'c0',
+                                      next_key_secret_counter('c0')
+              ) @ #r) ∧
+             (ResponderCatchupCompleted( E_AB, E_BA, A, B, 'KDH', association_id,
+                                         next_key_secret_counter('c0')
+              ) @ #m)) ∧
+            (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id,
+                                next_key_secret_counter('c0'), S_Y, context, key
+             ) @ #a)) ∧
+           (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id,
+                               next_key_secret_counter('c0'), S_Y, context, key
+            ) @ #b)) ∧
+          (TestResponder( E_AB, E_BA, A, B, 'KDH', association_id,
+                          next_key_secret_counter('c0'), S_Y, context, key
+           ) @ #t)) ∧
+         (#r < #m)) ∧
+        (#m < #a)) ∧
+       (#a < #b)) ∧
+      (#b < #t)) ∧
+     (¬(∃ P #c. CorruptEndpoint( P ) @ #c))) ∧
+    (¬(∃ #c. CorruptKDH( 'KDH' ) @ #c))"
+simplify
+solve( !Endpoint( A ) ▶₄ #r )
+  case CreateEndpoint
+  solve( EndpointKeySecretControlState( B, 'KDH', association_id,
+                                        next_key_secret_counter('c0'), static_mac_core, static_mac_key,
+                                        <'catchup', E_AB, ~E_BA, ~A, next_key_secret_counter('c0'), S_AB.1,
+                                         PreKeyData_Y.1, 'stepped'>
+         ) ▶₂ #m )
+    case EndpointCatchupCacheStep
+    solve( CatchupChainToken( ~E_BA, E_AB, ~A, B, association_id,
+                              next_key_secret_counter('c0')
+           ) ▶₃ #m )
+      case EndpointCatchupCacheStep
+      solve( !CatchupFreshEBA( ~E_BA ) ▶₄ #m )
+        case EstablishEndToEndKey_RespondCatchup
+        solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id,
+                                      next_key_secret_counter('c0'), key_core,
+                                      ratchet_key(B, association_id, next_key_secret_counter('c0'), key_core),
+                                      end_to_end_key_share(ratchet_key(B, association_id,
+                                                                       next_key_secret_counter('c0'),
+                                                                       key_core)),
+                                      S_AB, PreKeyData_Y, read_status
+               ) ▶₀ #a )
+          case EstablishEndToEndKey_Init_case_1
+          solve( ResponderSessionState( ~A, B, 'KDH', association_id,
+                                        next_key_secret_counter('c0'),
+                                        end_to_end_key_share(ratchet_key(B, association_id,
+                                                                         next_key_secret_counter('c0'),
+                                                                         key_core)),
+                                        $S_AB,
+                                        <~A, 'KDH', next_key_secret_counter('c0'),
+                                         mac(association_mac_key(B, association_id, static_mac_core),
+                                             <~A, 'KDH', next_key_secret_counter('c0')>)
+                                        >,
+                                        ~E_AB, ~E_BA, read_status
+                 ) ▶₀ #b )
+            case EndpointCatchupMatch
+            solve( ResponderCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                              association_id, next_key_secret_counter('c0'),
+                                              end_to_end_key_share(ratchet_key(B, association_id,
+                                                                               next_key_secret_counter('c0'),
+                                                                               key_core)),
+                                              <~A, B, 'KDH', next_key_secret_counter('c0'),
+                                               <~A, 'KDH', next_key_secret_counter('c0'),
+                                                mac(association_mac_key(B, association_id, static_mac_core),
+                                                    <~A, 'KDH', next_key_secret_counter('c0')>)
+                                               >,
+                                               ~E_AB, ~E_BA, $S_AB>,
+                                              end_to_end_key(<
+                                                              end_to_end_key_share(ratchet_key(B,
+                                                                                               association_id,
+                                                                                               next_key_secret_counter('c0'),
+                                                                                               key_core)),
+                                                              $S_AB>)
+                   ) ▶₀ #t )
+              case EstablishEndToEndKey_ConfirmA
+              solve( !KU( mac(association_mac_key(B, association_id,
+                                                  static_mac_core.2),
+                              <~A, 'KDH', next_key_secret_counter('c0')>)
+                     ) @ #vk.8 )
+                case EstablishEndToEndKey_Init_case_3
+                solve( EndpointKeySecretControlState( B, 'KDH', association_id, 'c0',
+                                                      static_mac_core.2,
+                                                      association_mac_key(B, association_id,
+                                                                          static_mac_core.2),
+                                                      'idle'
+                       ) ▶₅ #r )
+                  case SetupAssociation
+                  solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH',
+                                                  next_key_secret_counter('c0')
+                         ) ▶₀ #m )
+                    case EndpointCatchupCacheStep
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                      ratchet_key(~A.1, ~association_id,
+                                                                  next_key_secret_counter('c0'), key_core),
+                                                      read_status, lineage_status
+                           ) ▶₁ #m )
+                      case EndpointCatchupCacheStep
+                      solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', 'c0'
+                             ) ▶₀ #vr.1 )
+                        case SetupAssociation
+                        solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                          ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                          read_status, lineage_status
+                               ) ▶₁ #vr.1 )
+                          case SetupAssociation
+                          solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                                static_mac_core.1, static_mac_key,
+                                                                <'catchup', ~E_AB, ~E_BA, ~A,
+                                                                 next_key_secret_counter('c0'), $S_AB,
+                                                                 <~A, 'KDH', next_key_secret_counter('c0'),
+                                                                  mac(association_mac_key(~A.1,
+                                                                                          ~association_id,
+                                                                                          static_mac_core),
+                                                                      <~A, 'KDH',
+                                                                       next_key_secret_counter('c0')>)
+                                                                 >,
+                                                                 catchup_phase>
+                                 ) ▶₂ #vr.1 )
+                            case EstablishEndToEndKey_RespondCatchup
+                            solve( CatchupChainToken( ~E_BA, ~E_AB, ~A, ~A.1, ~association_id,
+                                                      next_key_secret_counter('c0')
+                                   ) ▶₃ #vr.1 )
+                              case EstablishEndToEndKey_RespondCatchup
+                              solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', m.1
+                                     ) ▶₀ #vr.2 )
+                                case SetupAssociation
+                                solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                          next_key_secret_counter('c0'),
+                                                          roll_secret(ratchet_key(~A.1, ~association_id, 'c0',
+                                                                                  key_secret_root(~key_secret_0))),
+                                                          ratchet_key(~A.1, ~association_id,
+                                                                      next_key_secret_counter('c0'),
+                                                                      roll_secret(ratchet_key(~A.1,
+                                                                                              ~association_id,
+                                                                                              'c0',
+                                                                                              key_secret_root(~key_secret_0)))),
+                                                          ~static_mac_key,
+                                                          association_mac_key(~A.1, ~association_id,
+                                                                              ~static_mac_key),
+                                                          read_status, lineage_status
+                                       ) ▶₂ #vr.3 )
+                                  case GetPreKeyData
+                                  solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                            next_key_secret_counter('c0'), key_core,
+                                                            ratchet_key(~A.1, ~association_id,
+                                                                        next_key_secret_counter('c0'),
+                                                                        key_core),
+                                                            ~static_mac_key,
+                                                            association_mac_key(~A.1, ~association_id,
+                                                                                ~static_mac_key),
+                                                            read_status, lineage_status.1
+                                         ) ▶₂ #vr.12 )
+                                    case GetPreKeyData
+                                    solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                              key_secret_root(~key_secret_0),
+                                                              ratchet_key(~A.1, ~association_id, 'c0',
+                                                                          key_secret_root(~key_secret_0)),
+                                                              ~static_mac_key,
+                                                              association_mac_key(~A.1, ~association_id,
+                                                                                  ~static_mac_key),
+                                                              read_status, lineage_status
+                                           ) ▶₂ #vr.16 )
+                                      case SetupAssociation
+                                      solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0', key_core,
+                                                                ratchet_key(~A.1, ~association_id, 'c0',
+                                                                            key_core),
+                                                                ~static_mac_key,
+                                                                association_mac_key(~A.1, ~association_id,
+                                                                                    ~static_mac_key),
+                                                                read_status, lineage_status
+                                             ) ▶₂ #vr.19 )
+                                        case SetupAssociation
+                                        solve( !KU( ~E_BA ) @ #vk.9 )
+                                          case EndpointCatchupMatch
+                                          solve( !KU( ~A ) @ #vk.7 )
+                                            case CreateEndpoint
+                                            solve( !KU( ~E_AB ) @ #vk.6 )
+                                              case EstablishEndToEndKey_Init_case_1
+                                              solve( !KU( mac(confirmation_key(<
+                                                                                end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                 ~association_id,
+                                                                                                                 next_key_secret_counter('c0'),
+                                                                                                                 roll_secret(ratchet_key(~A.1,
+                                                                                                                                         ~association_id,
+                                                                                                                                         'c0',
+                                                                                                                                         key_secret_root(~key_secret_0))))),
+                                                                                $S_AB>),
+                                                              <'ConfirmB', ~E_AB, ~E_BA>)
+                                                     ) @ #vk.10 )
+                                                case EndpointCatchupMatch
+                                                solve( !KU( mac(confirmation_key(<
+                                                                                  end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                   ~association_id,
+                                                                                                                   next_key_secret_counter('c0'),
+                                                                                                                   roll_secret(ratchet_key(~A.1,
+                                                                                                                                           ~association_id,
+                                                                                                                                           'c0',
+                                                                                                                                           key_secret_root(~key_secret_0))))),
+                                                                                  $S_AB>),
+                                                                <'ConfirmA', ~E_AB, ~E_BA>)
+                                                       ) @ #vk.11 )
+                                                  case EstablishEndToEndKey_ConfirmB
+                                                  solve( !KU( next_key_secret_counter('c0') ) @ #vk.11 )
+                                                    case c_next_key_secret_counter
+                                                    SOLVED
+                                                  qed
+                                                qed
+                                              qed
+                                            qed
+                                          qed
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma test_initiator_cached_path_reachable:
+  exists-trace
+  "∃ E_AB0 E_BA0 E_AB E_BA A B association_id S_Y lineage context key #g #m
+     #r #a #t #b.
+    ((((((((((((EndpointCachedShareCreated( B, 'KDH', association_id, 'c0',
+                                            S_Y, lineage
+                ) @ #g) ∧
+               (ResponderCatchupCompleted( E_AB0, E_BA0, A, B, 'KDH', association_id,
+                                           next_key_secret_counter('c0')
+                ) @ #m)) ∧
+              (ResponderCachedBranch( E_AB, E_BA, A, B, association_id, 'c0',
+                                      next_key_secret_counter(next_key_secret_counter('c0'))
+               ) @ #r)) ∧
+             (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                 context, key
+              ) @ #a)) ∧
+            (TestInitiator( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                            context, key
+             ) @ #t)) ∧
+           (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                               context, key
+            ) @ #b)) ∧
+          (#g < #m)) ∧
+         (#m < #r)) ∧
+        (#r < #a)) ∧
+       (#a < #t)) ∧
+      (#t < #b)) ∧
+     (¬(∃ P #c. CorruptEndpoint( P ) @ #c))) ∧
+    (¬(∃ #c. CorruptKDH( 'KDH' ) @ #c))"
+simplify
+solve( EndpointKeySecretControlState( B, 'KDH', association_id,
+                                      next_key_secret_counter('c0'), static_mac_core.1, static_mac_key.1,
+                                      <'catchup', E_AB0, E_BA0, A.1, next_key_secret_counter('c0'), S_AB.1,
+                                       PreKeyData_Y.1, 'stepped'>
+       ) ▶₂ #m )
+  case EndpointCatchupCacheStep
+  solve( CatchupChainToken( E_BA.1, E_AB.1, A, B, association_id,
+                            next_key_secret_counter('c0')
+         ) ▶₃ #m )
+    case EndpointCatchupCacheStep
+    solve( !CatchupFreshEBA( E_BA.1 ) ▶₄ #m )
+      case EstablishEndToEndKey_RespondCatchup
+      solve( !Endpoint( A ) ▶₄ #r )
+        case CreateEndpoint
+        solve( EndpointCachedShare( B, 'KDH', association_id, 'c0', S_Y,
+                                    cache_read_status, lineage_status.1
+               ) ▶₅ #r )
+          case EndpointCatchupCacheStep
+          solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id, 'c0',
+                                        key_core, ratchet_key(B, association_id, 'c0', key_core),
+                                        end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                        S_AB, PreKeyData_Y, read_status
+                 ) ▶₀ #a )
+            case EstablishEndToEndKey_Init_case_1
+            solve( InitiatorCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                              association_id, 'c0',
+                                              end_to_end_key_share(ratchet_key(B, association_id, 'c0',
+                                                                               key_core)),
+                                              <~A, B, 'KDH', 'c0',
+                                               <~A, 'KDH', 'c0',
+                                                mac(association_mac_key(B, association_id, static_mac_core),
+                                                    <~A, 'KDH', 'c0'>)
+                                               >,
+                                               ~E_AB, ~E_BA, $S_AB>,
+                                              end_to_end_key(<
+                                                              end_to_end_key_share(ratchet_key(B,
+                                                                                               association_id,
+                                                                                               'c0',
+                                                                                               key_core)),
+                                                              $S_AB>)
+                   ) ▶₀ #t )
+              case EstablishEndToEndKey_ConfirmB
+              solve( ResponderSessionState( ~A, B, 'KDH', association_id, 'c0',
+                                            end_to_end_key_share(ratchet_key(B, association_id, 'c0',
+                                                                             key_core)),
+                                            $S_AB,
+                                            <~A, 'KDH', 'c0',
+                                             mac(association_mac_key(B, association_id, static_mac_core),
+                                                 <~A, 'KDH', 'c0'>)
+                                            >,
+                                            ~E_AB, ~E_BA, read_status
+                     ) ▶₀ #b )
+                case EstablishEndToEndKey_RespondCached
+                solve( !KU( mac(association_mac_key(B.1, association_id.1,
+                                                    static_mac_core.3),
+                                <~A.1, 'KDH', n>)
+                       ) @ #vk.19 )
+                  case EstablishEndToEndKey_Init_case_3
+                  solve( EndpointRatchetPosition( association_id, B, 'KDH', 'c0' ) ▶₀ #g )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                      ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                      read_status, lineage
+                           ) ▶₁ #g )
+                      case SetupAssociation
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                            static_mac_core.1, static_mac_key,
+                                                            <'catchup', E_AB.1, ~E_BA.1, ~A,
+                                                             next_key_secret_counter('c0'), S_AB.1,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #g )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA.1, E_AB.1, ~A, ~A.1, ~association_id,
+                                                  next_key_secret_counter('c0')
+                               ) ▶₃ #g )
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH',
+                                                          next_key_secret_counter('c0')
+                                 ) ▶₀ #m )
+                            case EndpointCatchupCacheStep
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                              ratchet_key(~A.1, ~association_id,
+                                                                          next_key_secret_counter('c0'),
+                                                                          key_core),
+                                                              read_status, lineage_status
+                                   ) ▶₁ #m )
+                              case EndpointCatchupCacheStep
+                              solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id,
+                                                                    next_key_secret_counter(next_key_secret_counter('c0')),
+                                                                    static_mac_core,
+                                                                    association_mac_key(~A.1, ~association_id,
+                                                                                        static_mac_core),
+                                                                    'idle'
+                                     ) ▶₆ #r )
+                                case EndpointCatchupMatch
+                                solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', m.1
+                                       ) ▶₀ #vr )
+                                  case SetupAssociation
+                                  solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                                        static_mac_core,
+                                                                        association_mac_key(~A.1,
+                                                                                            ~association_id,
+                                                                                            static_mac_core),
+                                                                        'idle'
+                                         ) ▶₅ #vr )
+                                    case SetupAssociation
+                                    solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                              key_secret_root(~key_secret_0),
+                                                              ratchet_key(~A.1, ~association_id, 'c0',
+                                                                          key_secret_root(~key_secret_0)),
+                                                              ~static_mac_key,
+                                                              association_mac_key(~A.1, ~association_id,
+                                                                                  ~static_mac_key),
+                                                              read_status, lineage_status
+                                           ) ▶₂ #vr.3 )
+                                      case SetupAssociation
+                                      solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                                next_key_secret_counter('c0'), key_core,
+                                                                ratchet_key(~A.1, ~association_id,
+                                                                            next_key_secret_counter('c0'),
+                                                                            key_core),
+                                                                ~static_mac_key,
+                                                                association_mac_key(~A.1, ~association_id,
+                                                                                    ~static_mac_key),
+                                                                read_status, lineage_status
+                                             ) ▶₂ #vr.12 )
+                                        case GetPreKeyData
+                                        solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                                  key_core,
+                                                                  ratchet_key(~A.1, ~association_id, 'c0',
+                                                                              key_core),
+                                                                  ~static_mac_key,
+                                                                  association_mac_key(~A.1, ~association_id,
+                                                                                      ~static_mac_key),
+                                                                  read_status, lineage_status
+                                               ) ▶₂ #vr.16 )
+                                          case SetupAssociation
+                                          solve( !KU( ~E_BA ) @ #vk.13 )
+                                            case EstablishEndToEndKey_RespondCached
+                                            solve( !KU( ~A ) @ #vk.8 )
+                                              case CreateEndpoint
+                                              solve( !KU( ~E_AB ) @ #vk.6 )
+                                                case EstablishEndToEndKey_Init_case_1
+                                                solve( !KU( mac(association_mac_key(~A.1, ~association_id,
+                                                                                    ~static_mac_key),
+                                                                <~A, 'KDH', 'c0'>)
+                                                       ) @ #vk.13 )
+                                                  case EstablishEndToEndKey_Init_case_3
+                                                  solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                                            'c0', key_core,
+                                                                            ratchet_key(~A.1, ~association_id,
+                                                                                        'c0', key_core),
+                                                                            ~static_mac_key,
+                                                                            association_mac_key(~A.1,
+                                                                                                ~association_id,
+                                                                                                ~static_mac_key),
+                                                                            read_status, lineage_status
+                                                         ) ▶₂ #vr.24 )
+                                                    case SetupAssociation
+                                                    solve( !KU( mac(confirmation_key(<
+                                                                                      end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                       ~association_id,
+                                                                                                                       'c0',
+                                                                                                                       key_secret_root(~key_secret_0))),
+                                                                                      $S_AB>),
+                                                                    <'ConfirmB', ~E_AB, ~E_BA>)
+                                                           ) @ #vk.14 )
+                                                      case EstablishEndToEndKey_RespondCached
+                                                      solve( !KU( mac(confirmation_key(<
+                                                                                        end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                         ~association_id,
+                                                                                                                         'c0',
+                                                                                                                         key_secret_root(~key_secret_0))),
+                                                                                        $S_AB>),
+                                                                      <'ConfirmA', ~E_AB, ~E_BA>)
+                                                             ) @ #vk.15 )
+                                                        case EstablishEndToEndKey_ConfirmB
+                                                        solve( !KU( next_key_secret_counter('c0') ) @ #vk.18 )
+                                                          case c_next_key_secret_counter
+                                                          SOLVED
+                                                        qed
+                                                      qed
+                                                    qed
+                                                  qed
+                                                qed
+                                              qed
+                                            qed
+                                          qed
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma test_responder_cached_path_reachable:
+  exists-trace
+  "∃ E_AB0 E_BA0 E_AB E_BA A B association_id S_Y lineage context key #g #m
+     #r #a #b #t.
+    ((((((((((((EndpointCachedShareCreated( B, 'KDH', association_id, 'c0',
+                                            S_Y, lineage
+                ) @ #g) ∧
+               (ResponderCatchupCompleted( E_AB0, E_BA0, A, B, 'KDH', association_id,
+                                           next_key_secret_counter('c0')
+                ) @ #m)) ∧
+              (ResponderCachedBranch( E_AB, E_BA, A, B, association_id, 'c0',
+                                      next_key_secret_counter(next_key_secret_counter('c0'))
+               ) @ #r)) ∧
+             (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                 context, key
+              ) @ #a)) ∧
+            (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                context, key
+             ) @ #b)) ∧
+           (TestResponder( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                           context, key
+            ) @ #t)) ∧
+          (#g < #m)) ∧
+         (#m < #r)) ∧
+        (#r < #a)) ∧
+       (#a < #b)) ∧
+      (#b < #t)) ∧
+     (¬(∃ P #c. CorruptEndpoint( P ) @ #c))) ∧
+    (¬(∃ #c. CorruptKDH( 'KDH' ) @ #c))"
+simplify
+solve( EndpointKeySecretControlState( B, 'KDH', association_id,
+                                      next_key_secret_counter('c0'), static_mac_core.1, static_mac_key.1,
+                                      <'catchup', E_AB0, E_BA0, A.1, next_key_secret_counter('c0'), S_AB.1,
+                                       PreKeyData_Y.1, 'stepped'>
+       ) ▶₂ #m )
+  case EndpointCatchupCacheStep
+  solve( CatchupChainToken( E_BA.1, E_AB.1, A, B, association_id,
+                            next_key_secret_counter('c0')
+         ) ▶₃ #m )
+    case EndpointCatchupCacheStep
+    solve( !CatchupFreshEBA( E_BA.1 ) ▶₄ #m )
+      case EstablishEndToEndKey_RespondCatchup
+      solve( !Endpoint( A ) ▶₄ #r )
+        case CreateEndpoint
+        solve( EndpointCachedShare( B, 'KDH', association_id, 'c0', S_Y,
+                                    cache_read_status, lineage_status.1
+               ) ▶₅ #r )
+          case EndpointCatchupCacheStep
+          solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id, 'c0',
+                                        key_core, ratchet_key(B, association_id, 'c0', key_core),
+                                        end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                        S_AB, PreKeyData_Y, read_status
+                 ) ▶₀ #a )
+            case EstablishEndToEndKey_Init_case_1
+            solve( ResponderSessionState( ~A, B, 'KDH', association_id, 'c0',
+                                          end_to_end_key_share(ratchet_key(B, association_id, 'c0',
+                                                                           key_core)),
+                                          $S_AB,
+                                          <~A, 'KDH', 'c0',
+                                           mac(association_mac_key(B, association_id, static_mac_core),
+                                               <~A, 'KDH', 'c0'>)
+                                          >,
+                                          ~E_AB, ~E_BA, read_status
+                   ) ▶₀ #b )
+              case EstablishEndToEndKey_RespondCached
+              solve( ResponderCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                                association_id, 'c0',
+                                                end_to_end_key_share(ratchet_key(B, association_id, 'c0',
+                                                                                 key_core)),
+                                                <~A, B, 'KDH', 'c0',
+                                                 <~A, 'KDH', 'c0',
+                                                  mac(association_mac_key(B, association_id, static_mac_core),
+                                                      <~A, 'KDH', 'c0'>)
+                                                 >,
+                                                 ~E_AB, ~E_BA, $S_AB>,
+                                                end_to_end_key(<
+                                                                end_to_end_key_share(ratchet_key(B,
+                                                                                                 association_id,
+                                                                                                 'c0',
+                                                                                                 key_core)),
+                                                                $S_AB>)
+                     ) ▶₀ #t )
+                case EstablishEndToEndKey_ConfirmA
+                solve( !KU( mac(association_mac_key(B.1, association_id.1,
+                                                    static_mac_core.3),
+                                <~A.1, 'KDH', n>)
+                       ) @ #vk.19 )
+                  case EstablishEndToEndKey_Init_case_3
+                  solve( EndpointRatchetPosition( association_id, B, 'KDH', 'c0' ) ▶₀ #g )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                      ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                      read_status, lineage
+                           ) ▶₁ #g )
+                      case SetupAssociation
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                            static_mac_core.1, static_mac_key,
+                                                            <'catchup', E_AB.1, ~E_BA.1, ~A,
+                                                             next_key_secret_counter('c0'), S_AB.1,
+                                                             PreKeyData_Y, catchup_phase>
+                             ) ▶₂ #g )
+                        case EstablishEndToEndKey_RespondCatchup
+                        solve( CatchupChainToken( ~E_BA.1, E_AB.1, ~A, ~A.1, ~association_id,
+                                                  next_key_secret_counter('c0')
+                               ) ▶₃ #g )
+                          case EstablishEndToEndKey_RespondCatchup
+                          solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH',
+                                                          next_key_secret_counter('c0')
+                                 ) ▶₀ #m )
+                            case EndpointCatchupCacheStep
+                            solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                              ratchet_key(~A.1, ~association_id,
+                                                                          next_key_secret_counter('c0'),
+                                                                          key_core),
+                                                              read_status, lineage_status
+                                   ) ▶₁ #m )
+                              case EndpointCatchupCacheStep
+                              solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id,
+                                                                    next_key_secret_counter(next_key_secret_counter('c0')),
+                                                                    static_mac_core,
+                                                                    association_mac_key(~A.1, ~association_id,
+                                                                                        static_mac_core),
+                                                                    'idle'
+                                     ) ▶₆ #r )
+                                case EndpointCatchupMatch
+                                solve( EndpointRatchetPosition( ~association_id, ~A.1, 'KDH', m.1
+                                       ) ▶₀ #vr )
+                                  case SetupAssociation
+                                  solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                                        static_mac_core,
+                                                                        association_mac_key(~A.1,
+                                                                                            ~association_id,
+                                                                                            static_mac_core),
+                                                                        'idle'
+                                         ) ▶₅ #vr )
+                                    case SetupAssociation
+                                    solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                              key_secret_root(~key_secret_0),
+                                                              ratchet_key(~A.1, ~association_id, 'c0',
+                                                                          key_secret_root(~key_secret_0)),
+                                                              ~static_mac_key,
+                                                              association_mac_key(~A.1, ~association_id,
+                                                                                  ~static_mac_key),
+                                                              read_status, lineage_status
+                                           ) ▶₂ #vr.3 )
+                                      case SetupAssociation
+                                      solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                                next_key_secret_counter('c0'), key_core,
+                                                                ratchet_key(~A.1, ~association_id,
+                                                                            next_key_secret_counter('c0'),
+                                                                            key_core),
+                                                                ~static_mac_key,
+                                                                association_mac_key(~A.1, ~association_id,
+                                                                                    ~static_mac_key),
+                                                                read_status, lineage_status
+                                             ) ▶₂ #vr.12 )
+                                        case GetPreKeyData
+                                        solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                                  key_core,
+                                                                  ratchet_key(~A.1, ~association_id, 'c0',
+                                                                              key_core),
+                                                                  ~static_mac_key,
+                                                                  association_mac_key(~A.1, ~association_id,
+                                                                                      ~static_mac_key),
+                                                                  read_status, lineage_status
+                                               ) ▶₂ #vr.16 )
+                                          case SetupAssociation
+                                          solve( !KU( ~E_BA ) @ #vk.13 )
+                                            case EstablishEndToEndKey_RespondCached
+                                            solve( !KU( ~A ) @ #vk.8 )
+                                              case CreateEndpoint
+                                              solve( !KU( ~E_AB ) @ #vk.6 )
+                                                case EstablishEndToEndKey_Init_case_1
+                                                solve( !KU( mac(association_mac_key(~A.1, ~association_id,
+                                                                                    ~static_mac_key),
+                                                                <~A, 'KDH', 'c0'>)
+                                                       ) @ #vk.13 )
+                                                  case EstablishEndToEndKey_Init_case_3
+                                                  solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id,
+                                                                            'c0', key_core,
+                                                                            ratchet_key(~A.1, ~association_id,
+                                                                                        'c0', key_core),
+                                                                            ~static_mac_key,
+                                                                            association_mac_key(~A.1,
+                                                                                                ~association_id,
+                                                                                                ~static_mac_key),
+                                                                            read_status, lineage_status
+                                                         ) ▶₂ #vr.24 )
+                                                    case SetupAssociation
+                                                    solve( !KU( mac(confirmation_key(<
+                                                                                      end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                       ~association_id,
+                                                                                                                       'c0',
+                                                                                                                       key_secret_root(~key_secret_0))),
+                                                                                      $S_AB>),
+                                                                    <'ConfirmB', ~E_AB, ~E_BA>)
+                                                           ) @ #vk.14 )
+                                                      case EstablishEndToEndKey_RespondCached
+                                                      solve( !KU( mac(confirmation_key(<
+                                                                                        end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                                         ~association_id,
+                                                                                                                         'c0',
+                                                                                                                         key_secret_root(~key_secret_0))),
+                                                                                        $S_AB>),
+                                                                      <'ConfirmA', ~E_AB, ~E_BA>)
+                                                             ) @ #vk.15 )
+                                                        case EstablishEndToEndKey_ConfirmB
+                                                        solve( !KU( next_key_secret_counter('c0') ) @ #vk.18 )
+                                                          case c_next_key_secret_counter
+                                                          SOLVED
+                                                        qed
+                                                      qed
+                                                    qed
+                                                  qed
+                                                qed
+                                              qed
+                                            qed
+                                          qed
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma live_responder_leak_reachable:
+  exists-trace
+  "∃ E_AB E_BA A B association_id S_Y S_AB PreKeyData_Y context key #s #a
+     #t #c #r #p.
+    (((((((((((((((ResponderCurrentBranch( E_AB, E_BA, A, B, association_id,
+                                           'c0'
+                   ) @ #s) ∧
+                  (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                      context, key
+                   ) @ #a)) ∧
+                 (TestInitiator( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                 context, key
+                  ) @ #t)) ∧
+                (context = <A, B, 'KDH', 'c0', PreKeyData_Y, E_AB, E_BA, S_AB>)) ∧
+               (key = end_to_end_key(<S_Y, S_AB>))) ∧
+              (CorruptEndpoint( B ) @ #c)) ∧
+             (ResponderSYRevealed( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                   context
+              ) @ #r)) ∧
+            (EndToEndKeyPublished( key ) @ #p)) ∧
+           (#s < #a)) ∧
+          (#a < #t)) ∧
+         (#t < #c)) ∧
+        (#c < #r)) ∧
+       (#r < #p)) ∧
+      (¬(∃ #b.
+          ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                             context, key
+          ) @ #b))) ∧
+     (¬(∃ #d. CorruptEndpoint( A ) @ #d))) ∧
+    (¬(∃ #d. CorruptKDH( 'KDH' ) @ #d))"
+simplify
+solve( !Endpoint( A ) ▶₄ #s )
+  case CreateEndpoint
+  solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id, 'c0',
+                                key_core, ratchet_key(B, association_id, 'c0', key_core),
+                                end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                S_AB, PreKeyData_Y, read_status
+         ) ▶₀ #a )
+    case EstablishEndToEndKey_Init_case_1
+    solve( InitiatorCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                      association_id, 'c0',
+                                      end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                      <~A, B, 'KDH', 'c0',
+                                       <~A, 'KDH', 'c0',
+                                        mac(association_mac_key(B, association_id, static_mac_core),
+                                            <~A, 'KDH', 'c0'>)
+                                       >,
+                                       ~E_AB, ~E_BA, $S_AB>,
+                                      end_to_end_key(<
+                                                      end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                       'c0', key_core)),
+                                                      $S_AB>)
+           ) ▶₀ #t )
+      case EstablishEndToEndKey_ConfirmB
+      solve( !Endpoint( B ) ▶₀ #c )
+        case CreateEndpoint
+        solve( CanCorruptEndpoint( ~A.1 ) ▶₁ #c )
+          case CreateEndpoint
+          solve( !EndpointCorrupted( ~A.1 ) ▶₀ #r )
+            case CorruptEndpoint
+            solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, 'c0',
+                                          end_to_end_key_share(ratchet_key(~A.1, association_id, 'c0',
+                                                                           key_core)),
+                                          $S_AB,
+                                          <~A, 'KDH', 'c0',
+                                           mac(association_mac_key(~A.1, association_id, static_mac_core),
+                                               <~A, 'KDH', 'c0'>)
+                                          >,
+                                          ~E_AB, ~E_BA, 'not_read'
+                   ) ▶₁ #r )
+              case EstablishEndToEndKey_RespondCurrent
+              solve( EndToEndKeyPublished( end_to_end_key(<
+                                                           end_to_end_key_share(ratchet_key(~A.1,
+                                                                                            association_id,
+                                                                                            'c0', key_core)),
+                                                           $S_AB>)
+                     ) @ #p )
+                case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+                solve( !ResponderShareDisclosed( E_AB.1, E_BA.1, A.2, B, 'KDH',
+                                                 association_id.1, n,
+                                                 end_to_end_key_share(ratchet_key(~A.1, association_id, 'c0',
+                                                                                  key_core))
+                       ) ▶₀ #p )
+                  case RevealResponderS_Y
+                  solve( EndpointRatchetPosition( association_id, ~A.1, 'KDH', 'c0'
+                         ) ▶₅ #s )
+                    case SetupAssociation
+                    solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                      ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                      'not_read', lineage_status
+                           ) ▶₆ #s )
+                      case SetupAssociation
+                      solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                            static_mac_core,
+                                                            association_mac_key(~A.1, ~association_id,
+                                                                                static_mac_core),
+                                                            'idle'
+                             ) ▶₇ #s )
+                        case SetupAssociation
+                        solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                  key_secret_root(~key_secret_0),
+                                                  ratchet_key(~A.1, ~association_id, 'c0',
+                                                              key_secret_root(~key_secret_0)),
+                                                  ~static_mac_key,
+                                                  association_mac_key(~A.1, ~association_id, ~static_mac_key),
+                                                  read_status, lineage_status
+                               ) ▶₂ #vr.2 )
+                          case SetupAssociation
+                          solve( !KU( ~E_BA ) @ #vk.9 )
+                            case EstablishEndToEndKey_RespondCurrent
+                            solve( !KU( ~A ) @ #vk.4 )
+                              case CreateEndpoint
+                              solve( !KU( ~E_AB ) @ #vk.2 )
+                                case EstablishEndToEndKey_Init_case_1
+                                solve( !KU( mac(association_mac_key(~A.1, ~association_id,
+                                                                    ~static_mac_key),
+                                                <~A, 'KDH', 'c0'>)
+                                       ) @ #vk.9 )
+                                  case EstablishEndToEndKey_Init_case_3
+                                  solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0', key_core,
+                                                            ratchet_key(~A.1, ~association_id, 'c0',
+                                                                        key_core),
+                                                            ~static_mac_key,
+                                                            association_mac_key(~A.1, ~association_id,
+                                                                                ~static_mac_key),
+                                                            read_status, lineage_status
+                                         ) ▶₂ #vr.15 )
+                                    case SetupAssociation
+                                    solve( !KU( mac(confirmation_key(<
+                                                                      end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                       ~association_id,
+                                                                                                       'c0',
+                                                                                                       key_secret_root(~key_secret_0))),
+                                                                      $S_AB>),
+                                                    <'ConfirmB', ~E_AB, ~E_BA>)
+                                           ) @ #vk.10 )
+                                      case EstablishEndToEndKey_RespondCurrent
+                                      SOLVED
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma live_responder_leak_then_accept_reachable:
+  exists-trace
+  "∃ E_AB E_BA A B association_id S_Y S_AB PreKeyData_Y context key #s #a
+     #t #c #r #p #b.
+    ((((((((((((((((ResponderCurrentBranch( E_AB, E_BA, A, B, association_id,
+                                            'c0'
+                    ) @ #s) ∧
+                   (InitiatorAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                       context, key
+                    ) @ #a)) ∧
+                  (TestInitiator( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                  context, key
+                   ) @ #t)) ∧
+                 (context = <A, B, 'KDH', 'c0', PreKeyData_Y, E_AB, E_BA, S_AB>)) ∧
+                (key = end_to_end_key(<S_Y, S_AB>))) ∧
+               (CorruptEndpoint( B ) @ #c)) ∧
+              (ResponderSYRevealed( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                    context
+               ) @ #r)) ∧
+             (EndToEndKeyPublished( key ) @ #p)) ∧
+            (ResponderAccepted( E_AB, E_BA, A, B, 'KDH', association_id, 'c0', S_Y,
+                                context, key
+             ) @ #b)) ∧
+           (#s < #a)) ∧
+          (#a < #t)) ∧
+         (#t < #c)) ∧
+        (#c < #r)) ∧
+       (#r < #p)) ∧
+      (#p < #b)) ∧
+     (¬(∃ #d. CorruptEndpoint( A ) @ #d))) ∧
+    (¬(∃ #d. CorruptKDH( 'KDH' ) @ #d))"
+simplify
+solve( !Endpoint( A ) ▶₄ #s )
+  case CreateEndpoint
+  solve( InitiatorSessionState( E_AB, ~A, B, 'KDH', association_id, 'c0',
+                                key_core, ratchet_key(B, association_id, 'c0', key_core),
+                                end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                S_AB, PreKeyData_Y, read_status
+         ) ▶₀ #a )
+    case EstablishEndToEndKey_Init_case_1
+    solve( InitiatorCompletionRecord( ~E_AB, ~E_BA, ~A, B, 'KDH',
+                                      association_id, 'c0',
+                                      end_to_end_key_share(ratchet_key(B, association_id, 'c0', key_core)),
+                                      <~A, B, 'KDH', 'c0',
+                                       <~A, 'KDH', 'c0',
+                                        mac(association_mac_key(B, association_id, static_mac_core),
+                                            <~A, 'KDH', 'c0'>)
+                                       >,
+                                       ~E_AB, ~E_BA, $S_AB>,
+                                      end_to_end_key(<
+                                                      end_to_end_key_share(ratchet_key(B, association_id,
+                                                                                       'c0', key_core)),
+                                                      $S_AB>)
+           ) ▶₀ #t )
+      case EstablishEndToEndKey_ConfirmB
+      solve( !Endpoint( B ) ▶₀ #c )
+        case CreateEndpoint
+        solve( CanCorruptEndpoint( ~A.1 ) ▶₁ #c )
+          case CreateEndpoint
+          solve( !EndpointCorrupted( ~A.1 ) ▶₀ #r )
+            case CorruptEndpoint
+            solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, 'c0',
+                                          end_to_end_key_share(ratchet_key(~A.1, association_id, 'c0',
+                                                                           key_core)),
+                                          $S_AB,
+                                          <~A, 'KDH', 'c0',
+                                           mac(association_mac_key(~A.1, association_id, static_mac_core),
+                                               <~A, 'KDH', 'c0'>)
+                                          >,
+                                          ~E_AB, ~E_BA, 'not_read'
+                   ) ▶₁ #r )
+              case EstablishEndToEndKey_RespondCurrent
+              solve( ResponderSessionState( ~A, ~A.1, 'KDH', association_id, 'c0',
+                                            end_to_end_key_share(ratchet_key(~A.1, association_id, 'c0',
+                                                                             key_core)),
+                                            $S_AB,
+                                            <~A, 'KDH', 'c0',
+                                             mac(association_mac_key(~A.1, association_id, static_mac_core),
+                                                 <~A, 'KDH', 'c0'>)
+                                            >,
+                                            ~E_AB, ~E_BA, read_status
+                     ) ▶₀ #b )
+                case RevealResponderS_Y
+                solve( EndToEndKeyPublished( end_to_end_key(<
+                                                             end_to_end_key_share(ratchet_key(~A.1,
+                                                                                              association_id,
+                                                                                              'c0',
+                                                                                              key_core)),
+                                                             $S_AB>)
+                       ) @ #p )
+                  case AdversaryDeriveEndToEndKeyFromResponderDisclosure
+                  solve( !ResponderShareDisclosed( E_AB.1, E_BA.1, A.2, B, 'KDH',
+                                                   association_id.1, n,
+                                                   end_to_end_key_share(ratchet_key(~A.1, association_id,
+                                                                                    'c0', key_core))
+                         ) ▶₀ #p )
+                    case RevealResponderS_Y
+                    solve( EndpointRatchetPosition( association_id, ~A.1, 'KDH', 'c0'
+                           ) ▶₅ #s )
+                      case SetupAssociation
+                      solve( EndpointKeySecretRawState( ~A.1, 'KDH', ~association_id, key_core,
+                                                        ratchet_key(~A.1, ~association_id, 'c0', key_core),
+                                                        'not_read', lineage_status
+                             ) ▶₆ #s )
+                        case SetupAssociation
+                        solve( EndpointKeySecretControlState( ~A.1, 'KDH', ~association_id, 'c0',
+                                                              static_mac_core,
+                                                              association_mac_key(~A.1, ~association_id,
+                                                                                  static_mac_core),
+                                                              'idle'
+                               ) ▶₇ #s )
+                          case SetupAssociation
+                          solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0',
+                                                    key_secret_root(~key_secret_0),
+                                                    ratchet_key(~A.1, ~association_id, 'c0',
+                                                                key_secret_root(~key_secret_0)),
+                                                    ~static_mac_key,
+                                                    association_mac_key(~A.1, ~association_id,
+                                                                        ~static_mac_key),
+                                                    read_status, lineage_status
+                                 ) ▶₂ #vr.2 )
+                            case SetupAssociation
+                            solve( !KU( ~E_BA ) @ #vk.9 )
+                              case EstablishEndToEndKey_RespondCurrent
+                              solve( !KU( ~A ) @ #vk.4 )
+                                case CreateEndpoint
+                                solve( !KU( ~E_AB ) @ #vk.2 )
+                                  case EstablishEndToEndKey_Init_case_1
+                                  solve( !KU( mac(association_mac_key(~A.1, ~association_id,
+                                                                      ~static_mac_key),
+                                                  <~A, 'KDH', 'c0'>)
+                                         ) @ #vk.9 )
+                                    case EstablishEndToEndKey_Init_case_3
+                                    solve( KDHKeySecretState( 'KDH', ~A.1, ~association_id, 'c0', key_core,
+                                                              ratchet_key(~A.1, ~association_id, 'c0',
+                                                                          key_core),
+                                                              ~static_mac_key,
+                                                              association_mac_key(~A.1, ~association_id,
+                                                                                  ~static_mac_key),
+                                                              read_status, lineage_status
+                                           ) ▶₂ #vr.15 )
+                                      case SetupAssociation
+                                      solve( !KU( mac(confirmation_key(<
+                                                                        end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                         ~association_id,
+                                                                                                         'c0',
+                                                                                                         key_secret_root(~key_secret_0))),
+                                                                        $S_AB>),
+                                                      <'ConfirmB', ~E_AB, ~E_BA>)
+                                             ) @ #vk.10 )
+                                        case EstablishEndToEndKey_RespondCurrent
+                                        solve( !KU( mac(confirmation_key(<
+                                                                          end_to_end_key_share(ratchet_key(~A.1,
+                                                                                                           ~association_id,
+                                                                                                           'c0',
+                                                                                                           key_secret_root(~key_secret_0))),
+                                                                          $S_AB>),
+                                                        <'ConfirmA', ~E_AB, ~E_BA>)
+                                               ) @ #vk.11 )
+                                          case EstablishEndToEndKey_ConfirmB
+                                          SOLVED
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
